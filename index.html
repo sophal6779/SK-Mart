@@ -2010,6 +2010,11 @@
 
                     const urlParams = new URLSearchParams(window.location.search);
                     const fbParam = urlParams.get('fb');
+                    const DEFAULT_FB_CONFIG = {
+                        databaseURL: "https://sk-mart-khmer-default-rtdb.asia-southeast1.firebasedatabase.app",
+                        apiKey: "AIzaSyDb-MV_NZrmdpUOQFlxV6kvBNFx2kSG92Q",
+                        projectId: "sk-mart-khmer"
+                    };
                     const savedFbConfig = safeStorageRead('sk_mart_firebase_config', null);
 
                     if (fbParam) {
@@ -2026,10 +2031,13 @@
                         } catch (err) {}
                     } else if (savedFbConfig && savedFbConfig.databaseURL) {
                         this.firebaseForm = {
-                            databaseURL: savedFbConfig.databaseURL || '',
-                            apiKey: savedFbConfig.apiKey || '',
-                            projectId: savedFbConfig.projectId || ''
+                            databaseURL: savedFbConfig.databaseURL || DEFAULT_FB_CONFIG.databaseURL,
+                            apiKey: savedFbConfig.apiKey || DEFAULT_FB_CONFIG.apiKey,
+                            projectId: savedFbConfig.projectId || DEFAULT_FB_CONFIG.projectId
                         };
+                    } else {
+                        this.firebaseForm = { ...DEFAULT_FB_CONFIG };
+                        safeStorageWrite('sk_mart_firebase_config', this.firebaseForm);
                     }
 
                     if (this.firebaseForm.databaseURL) {
