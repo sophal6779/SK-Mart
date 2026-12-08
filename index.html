@@ -18,6 +18,7 @@
     <!-- Firebase App & Realtime Database Compat SDK for Real-Time Multi-Device Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <script>
         tailwind.config = {
@@ -982,13 +983,30 @@
                 <i class="fa-solid fa-user-shield"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 dark:text-white">ចូលប្រព័ន្ធគ្រប់គ្រងហាង</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">សម្រាប់តែម្ចាស់ហាងប៉ុណ្ណោះ (PIN: 8888)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">ចូលតាម Firebase Admin Email/Password ឬ PIN (8888)</p>
 
+            <!-- Firebase Email/Password Admin Login Form -->
+            <form @submit.prevent="loginAdminWithFirebase()" class="space-y-2.5 text-left mb-4 pb-4 border-b border-slate-200 dark:border-slate-700">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Admin Email (Firebase Auth)</label>
+                    <input type="email" required x-model="adminAuthEmail" placeholder="admin@skmart.kr" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Admin Password</label>
+                    <input type="password" required x-model="adminAuthPassword" placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <button type="submit" :disabled="adminAuthLoading" class="w-full py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white shadow-md flex items-center justify-center space-x-1.5">
+                    <i :class="adminAuthLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-right-to-bracket'"></i>
+                    <span x-text="adminAuthLoading ? 'កំពុងផ្ទៀងផ្ទាត់...' : 'ចូល Admin (Firebase Auth)'"></span>
+                </button>
+            </form>
+
+            <!-- Fallback Local PIN Login Form -->
             <form @submit.prevent="verifyAdminPin()" class="space-y-3">
-                <input type="password" required x-model="adminPinInput" placeholder="បញ្ចូលលេខកូដ PIN..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center font-bold tracking-widest text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <div class="flex space-x-2 pt-2">
-                    <button type="button" @click="adminPinModalOpen = false" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700">បោះបង់</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">ចូល Admin</button>
+                <input type="password" required x-model="adminPinInput" placeholder="ឬ បញ្ចូលលេខកូដ PIN (8888)..." class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center font-bold tracking-widest text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <div class="flex space-x-2 pt-1">
+                    <button type="button" @click="adminPinModalOpen = false" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700">បោះបង់</button>
+                    <button type="submit" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white shadow-sm">ចូលតាម PIN</button>
                 </div>
             </form>
         </div>
@@ -1673,22 +1691,17 @@
         </div>
     </div>
 
-    <!-- Footer (NO Admin button shown to customers) -->
+    <!-- Footer -->
     <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors duration-300 mt-auto no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">Sk</div>
                 <div>
-                    <span class="font-bold text-slate-800 dark:text-slate-200 block text-sm">Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer)</span>
+                    <span class="font-bold block text-sm">Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer)</span>
                     <span class="text-[10px] text-slate-400">ហាងទំនិញខ្មែរ-កូរ៉េ អនឡាញ</span>
                 </div>
             </div>
-            <p class="text-xs text-slate-400 text-center sm:text-left">© 2026 Sk-ម៉ាតខ្មែរ. រក្សាសិទ្ធិគ្រប់យ៉ាង។ ដឹកជញ្ជូនរហ័សក្នុងប្រទេសកូរ៉េ។</p>
-            <div class="flex space-x-4 text-slate-400">
-                <a href="#" @click.prevent="showToast('Facebook: Sk-ម៉ាតខ្មែរ', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-facebook text-lg"></i></a>
-                <a href="#" @click.prevent="showToast('Telegram: @skmartkhmer', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-telegram text-lg"></i></a>
-                <a href="#" @click.prevent="showToast('TikTok: @skmartkhmer', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-tiktok text-lg"></i></a>
-            </div>
+            <p class="text-xs text-slate-400">© 2026 Sk-ម៉ាតខ្មែរ. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
         </div>
     </footer>
 
@@ -1870,6 +1883,10 @@
                 adminPinModalOpen: false,
                 adminPinInput: '',
                 ADMIN_SECRET_PIN: '8888',
+                adminAuthEmail: '',
+                adminAuthPassword: '',
+                adminAuthLoading: false,
+                adminSessionTimer: null,
                 logoClickCount: 0,
                 logoClickTimer: null,
                 latestOrderAlert: null,
@@ -2217,15 +2234,68 @@
                         this.adminPinModalOpen = false;
                         this.currentTab = 'admin';
                         this.adminPinInput = '';
+                        this.startAdminIdleAutoLogout(30);
                         this.showToast('ចូលប្រព័ន្ធ Admin Dashboard ជោគជ័យ!');
                     } else {
                         this.showToast('លេខកូដ PIN មិនត្រឹមត្រូវទេ!', 'error');
                     }
                 },
 
-                exitAdminMode() {
+                async loginAdminWithFirebase() {
+                    const email = (this.adminAuthEmail || '').trim();
+                    const password = this.adminAuthPassword || '';
+
+                    if (!email || !password) {
+                        this.showToast('សូមបញ្ចូល Email និង Password របស់ Admin!', 'error');
+                        return;
+                    }
+
+                    if (!this.firebaseConnected || typeof firebase === 'undefined' || !firebase.auth) {
+                        this.showToast('សូមភ្ជាប់ Firebase Database URL & API Key ជាមុនសិន!', 'error');
+                        return;
+                    }
+
+                    this.adminAuthLoading = true;
+                    try {
+                        const fbApp = firebase.app('skMartRealtimeSyncApp');
+                        const credential = await fbApp.auth().signInWithEmailAndPassword(email, password);
+
+                        if (credential && credential.user) {
+                            this.isAdminAuthenticated = true;
+                            this.adminPinModalOpen = false;
+                            this.currentTab = 'admin';
+                            this.adminAuthPassword = '';
+                            this.startAdminIdleAutoLogout(30);
+                            this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${credential.user.email})!`);
+                        }
+                    } catch (err) {
+                        console.error('Admin Firebase Auth error:', err);
+                        this.showToast('Email ឬ Password មិនត្រឹមត្រូវទេ!', 'error');
+                    } finally {
+                        this.adminAuthLoading = false;
+                    }
+                },
+
+                startAdminIdleAutoLogout(minutes = 30) {
+                    clearTimeout(this.adminSessionTimer);
+                    this.adminSessionTimer = setTimeout(() => {
+                        if (this.isAdminAuthenticated) {
+                            this.exitAdminMode();
+                            this.showToast('បានចាកចេញពី Admin ដោយស្វ័យប្រវត្តិ ដើម្បីសុវត្ថិភាព', 'info');
+                        }
+                    }, minutes * 60 * 1000);
+                },
+
+                async exitAdminMode() {
+                    clearTimeout(this.adminSessionTimer);
                     this.currentTab = 'store';
                     this.isAdminAuthenticated = false;
+                    try {
+                        if (typeof firebase !== 'undefined' && firebase.auth) {
+                            const fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
+                            if (fbApp) await fbApp.auth().signOut();
+                        }
+                    } catch (err) {}
                 },
 
                 copyWooriAccount() {
