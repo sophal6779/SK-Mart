@@ -1673,17 +1673,22 @@
         </div>
     </div>
 
-    <!-- Footer -->
+    <!-- Footer (NO Admin button shown to customers) -->
     <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors duration-300 mt-auto no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">Sk</div>
                 <div>
-                    <span class="font-bold block text-sm">Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer)</span>
+                    <span class="font-bold text-slate-800 dark:text-slate-200 block text-sm">Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer)</span>
                     <span class="text-[10px] text-slate-400">ហាងទំនិញខ្មែរ-កូរ៉េ អនឡាញ</span>
                 </div>
             </div>
-            <p class="text-xs text-slate-400">© 2026 Sk-ម៉ាតខ្មែរ. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+            <p class="text-xs text-slate-400 text-center sm:text-left">© 2026 Sk-ម៉ាតខ្មែរ. រក្សាសិទ្ធិគ្រប់យ៉ាង។ ដឹកជញ្ជូនរហ័សក្នុងប្រទេសកូរ៉េ។</p>
+            <div class="flex space-x-4 text-slate-400">
+                <a href="#" @click.prevent="showToast('Facebook: Sk-ម៉ាតខ្មែរ', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-facebook text-lg"></i></a>
+                <a href="#" @click.prevent="showToast('Telegram: @skmartkhmer', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-telegram text-lg"></i></a>
+                <a href="#" @click.prevent="showToast('TikTok: @skmartkhmer', 'info')" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-tiktok text-lg"></i></a>
+            </div>
         </div>
     </footer>
 
