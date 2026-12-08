@@ -1251,6 +1251,10 @@
                             </div>
                             <span class="font-black text-sm text-slate-900 dark:text-white">₩<span x-text="formatWon(uOrd.total)"></span></span>
                         </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span class="px-2.5 py-1 rounded-lg font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300" x-text="getDeliveryStatusLabel(uOrd.deliveryStatus)"></span>
+                            <span x-show="uOrd.trackingNumber" class="font-mono font-bold text-slate-600 dark:text-slate-300" x-text="'Tracking: ' + uOrd.trackingNumber"></span>
+                        </div>
                         <div x-show="uOrd.paymentStatus === 'paid'" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-200 font-bold">
                             <span x-text="uOrd.paymentConfirmationMessage || '<ទទួលប្រាក់ជោគជ័យ> សូមអរគុណដែលបានគាំទ្រ ផលិតផលខ្មែរយើង'"></span>
                         </div>
@@ -2142,6 +2146,37 @@
                         }
                     });
 
+                    this.firebaseDbRef.child('categories').on('value', (snap) => {
+                        const val = snap.val();
+                        if (val) {
+                            const arr = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+                            if (arr.length > 0) {
+                                this.isApplyingRemoteUpdate = true;
+                                this.categories = arr.includes('All') ? arr : ['All', ...arr];
+                                safeStorageWrite('sk_mart_categories', this.categories);
+                                this.isApplyingRemoteUpdate = false;
+                            }
+                        }
+                    });
+
+                    this.firebaseDbRef.child('users').on('value', (snap) => {
+                        const val = snap.val();
+                        if (val) {
+                            const arr = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+                            this.isApplyingRemoteUpdate = true;
+                            this.users = arr;
+                            safeStorageWrite('sk_mart_users', this.users);
+                            if (this.currentUser) {
+                                const syncedUser = this.users.find(u => u.id === this.currentUser.id || u.phone === this.currentUser.phone);
+                                if (syncedUser) {
+                                    this.currentUser = { ...this.currentUser, ...syncedUser };
+                                    safeStorageWrite('sk_mart_current_user', this.currentUser);
+                                }
+                            }
+                            this.isApplyingRemoteUpdate = false;
+                        }
+                    });
+
                     this.firebaseDbRef.child('orders').on('value', (snap) => {
                         const val = snap.val();
                         const arr = val ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)) : [];
@@ -2157,6 +2192,7 @@
                         this.isApplyingRemoteUpdate = true;
                         this.orders = normalized;
                         safeStorageWrite('sk_mart_orders', this.orders);
+                        this.checkCustomerPaymentNotifications(normalized);
                         this.isApplyingRemoteUpdate = false;
                     });
                 },
@@ -2196,6 +2232,26 @@
                         localStorage.setItem('sk_mart_seen_paid_' + this.customerPaymentBanner.orderId, '1');
                     }
                     this.customerPaymentBanner = null;
+                },
+
+                checkCustomerPaymentNotifications(orderList = null) {
+                    if (!this.currentUser) return;
+                    const list = Array.isArray(orderList) ? orderList : this.orders;
+                    const myPhone = this.normalizePhoneDigits(this.currentUser.phone);
+                    const matchedPaid = list.find(o => {
+                        const sameUser = (this.currentUser.id && o.userId === this.currentUser.id) ||
+                            (myPhone && this.normalizePhoneDigits(o.phone) === myPhone);
+                        if (!sameUser || o.paymentStatus !== 'paid') return false;
+                        return !localStorage.getItem('sk_mart_seen_paid_' + o.id);
+                    });
+                    if (matchedPaid) {
+                        this.customerPaymentBanner = {
+                            orderId: matchedPaid.id,
+                            total: matchedPaid.total,
+                            phone: matchedPaid.phone,
+                            message: matchedPaid.paymentConfirmationMessage || '<ទទួលប្រាក់ជោគជ័យ> សូមអរគុណដែលបានគាំទ្រ ផលិតផលខ្មែរយើង'
+                        };
+                    }
                 },
 
                 normalizePhoneDigits(phone) {
@@ -2654,6 +2710,7 @@
                     this.authModalOpen = false;
                     this.loginForm = { phone: '', password: '' };
                     this.showToast(`សូមស្វាគមន៍ ${foundUser.name}!`);
+                    this.checkCustomerPaymentNotifications();
                     this.completePendingAction();
                 },
 
@@ -2896,6 +2953,8 @@
                     if (existing) existing.quantity++;
                     else this.cart.push({ ...product, quantity: 1 });
                     safeStorageWrite('sk_mart_cart', this.cart);
+                    this.cartBump = false;
+                    this.$nextTick(() => { this.cartBump = true; setTimeout(() => { this.cartBump = false; }, 400); });
                     this.showToast(`បានបន្ថែម "${product.title}"!`);
                 },
                 proceedToCheckout() {
@@ -2926,6 +2985,8 @@
                     if (this.inWishlist(id)) this.wishlist = this.wishlist.filter(w => w !== id);
                     else this.wishlist.push(id);
                     safeStorageWrite('sk_mart_wishlist', this.wishlist);
+                    this.wishlistBump = false;
+                    this.$nextTick(() => { this.wishlistBump = true; setTimeout(() => { this.wishlistBump = false; }, 400); });
                 },
                 inWishlist(id) { return this.wishlist.includes(id); },
                 getProductById(id) { return this.products.find(p => p.id === id); },
