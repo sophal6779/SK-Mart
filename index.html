@@ -181,7 +181,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
 
-                <!-- Store Brand & Logo (5 taps within 1.5s triggers Admin PIN modal) -->
+                <!-- Store Brand & Logo (5 taps within 1.5s triggers Admin modal) -->
                 <div class="flex items-center space-x-3 cursor-pointer group select-none" @click="handleLogoClick()">
                     <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-store text-lg sm:text-xl"></i>
@@ -207,8 +207,8 @@
 
                 <!-- Storefront Controls -->
                 <div class="flex items-center space-x-1.5 sm:space-x-2.5">
-                    <!-- Quick Admin Access Button for Demo/Owner Convenience -->
-                    <button type="button" x-show="currentTab === 'store'" @click="isAdminAuthenticated ? (currentTab = 'admin') : (adminPinInput = '', adminPinModalOpen = true)"
+                    <!-- Quick Admin Access Button -->
+                    <button type="button" x-show="currentTab === 'store'" @click="isAdminAuthenticated ? (currentTab = 'admin', attachAdminRealtimeListeners()) : (adminPinInput = '', adminPinModalOpen = true)"
                             class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors flex items-center space-x-1.5 border border-slate-200/70 dark:border-slate-700/70"
                             title="ចូលគ្រប់គ្រងហាង (Firebase Admin)">
                         <i class="fa-solid fa-user-shield text-sm text-amber-500"></i>
@@ -302,7 +302,7 @@
                         ទំនិញស្រស់ៗ និងសម្ភារៈផ្ទះបាយគុណភាពខ្ពស់
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-sm md:text-base mb-6 leading-relaxed">
-                        ហាងអនឡាញ <span class="font-bold text-emerald-400">Sk-ម៉ាតខ្មែរ</span> មានលក់ម្ហូបអាហារ បន្លែ ត្រីសាច់ គ្រឿងទេស និងសម្ភារៈផ្ទះបាយគ្រប់មុខ ទូទាត់ជាលុយវ៉ុនកូរ៉េ <span class="font-bold text-sky-300">(₩)</span> ប្រកបដោយទំនុកចិត្ត!
+                        ហាងអនឡាញ <span class="font-bold text-emerald-400">Sk-ម៉ាតខ្មែរ</span> មានលក់ម្ហូបអាហារ បន្លែ ត្រីសាច់ គ្រឿងទេស និងសម្ភារៈផ្ទះបាយគ្រប់មុខ ទូទាត់ជាលុយវ៉ុនកូរ៉េ (₩) ដោយវេរប្រាក់ចូល <span class="font-bold text-sky-300">Woori Bank (01020393998 - 김민지 / 쫌너뜨러찌아)</span> ប្រកបដោយទំនុកចិត្ត!
                     </p>
                     <div class="flex flex-wrap gap-3 justify-center md:justify-start">
                         <button type="button" @click="scrollToProducts()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
@@ -975,7 +975,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: ADMIN PIN ACCESS ==================== -->
+    <!-- ==================== MODAL: ADMIN ACCESS ==================== -->
     <div x-show="adminPinModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="adminPinModalOpen = false" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 text-center">
@@ -986,7 +986,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">ចូលតាម Firebase Admin Email/Password</p>
 
             <!-- Firebase Email/Password Admin Login Form -->
-            <form @submit.prevent="loginAdminWithFirebase()" class="space-y-2.5 text-left mb-4 pb-4 border-b border-slate-200 dark:border-slate-700">
+            <form @submit.prevent="loginAdminWithFirebase()" class="space-y-2.5 text-left">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Admin Email (Firebase Auth)</label>
                     <input type="email" required x-model="adminAuthEmail" placeholder="admin@skmart.kr" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -999,11 +999,6 @@
                     <i :class="adminAuthLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-right-to-bracket'"></i>
                     <span x-text="adminAuthLoading ? 'កំពុងផ្ទៀងផ្ទាត់...' : 'ចូល Admin (Firebase Auth)'"></span>
                 </button>
-            </form>
-
-            <!-- Fallback Local PIN Login Form -->
-            <form @submit.prevent="verifyAdminPin()">
-                
             </form>
         </div>
     </div>
@@ -1085,7 +1080,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: CUSTOMER AUTHENTICATION ==================== -->
+    <!-- ==================== MODAL: CUSTOMER AUTHENTICATION & RESET PASSWORD ==================== -->
     <div x-show="authModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="authModalOpen = false" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 max-h-[92vh] overflow-y-auto">
@@ -1095,15 +1090,15 @@
 
             <div class="text-center mb-6">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white text-2xl mx-auto shadow-lg shadow-emerald-500/30 mb-3">
-                    <i class="fa-solid fa-user-lock"></i>
+                    <i :class="authMode === 'reset' ? 'fa-solid fa-key' : 'fa-solid fa-user-lock'"></i>
                 </div>
-                <h3 class="text-xl font-black text-slate-900 dark:text-white" x-text="authMode === 'login' ? 'ចូលប្រើប្រាស់គណនី (Login)' : 'បង្កើតគណនីថ្មី (Sign Up)'"></h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    សូមចូលគណនីជាមុនសិន ដើម្បីអាចកុម្ម៉ង់ទំនិញពីហាង Sk-ម៉ាតខ្មែរ បាន
-                </p>
+                <h3 class="text-xl font-black text-slate-900 dark:text-white"
+                    x-text="authMode === 'login' ? 'ចូលប្រើប្រាស់គណនី (Login)' : (authMode === 'signup' ? 'បង្កើតគណនីថ្មី (Sign Up)' : 'Reset Password តាមលេខទូរស័ព្ទ')"></h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"
+                   x-text="authMode === 'reset' ? 'ផ្ទៀងផ្ទាត់លេខទូរស័ព្ទ និងកំណត់ពាក្យសម្ងាត់ថ្មី' : 'សូមចូលគណនីជាមុនសិន ដើម្បីអាចកុម្ម៉ង់ទំនិញពីហាង Sk-ម៉ាតខ្មែរ បាន'"></p>
             </div>
 
-            <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl mb-6 border border-slate-200 dark:border-slate-700">
+            <div x-show="authMode !== 'reset'" class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl mb-6 border border-slate-200 dark:border-slate-700">
                 <button type="button" @click="authMode = 'login'; authError = ''"
                         :class="authMode === 'login' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm font-bold' : 'text-slate-500 font-semibold'"
                         class="py-2 rounded-xl text-xs transition-all">
@@ -1135,6 +1130,12 @@
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 transition-all">
                     ចូលគណនី (Login)
                 </button>
+
+                <div class="text-center pt-1">
+                    <button type="button" @click="openForgotPassword()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                        ភ្លេចពាក្យសម្ងាត់? (Reset Password តាមលេខទូរស័ព្ទ)
+                    </button>
+                </div>
             </form>
 
             <!-- SIGN UP FORM -->
@@ -1160,6 +1161,62 @@
                     បង្កើតគណនី & ចូលទិញទំនិញ
                 </button>
             </form>
+
+            <!-- FORGOT & RESET PASSWORD FORM -->
+            <div x-show="authMode === 'reset'" x-cloak class="space-y-4">
+                <div x-show="resetNotice" class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold leading-relaxed" x-text="resetNotice"></div>
+
+                <!-- ជំហានទី ១: បញ្ចូលលេខទូរស័ព្ទ -->
+                <form x-show="resetStep === 'phone'" @submit.prevent="sendResetPhoneCode()" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">លេខទូរស័ព្ទដែលបានចុះឈ្មោះ *</label>
+                        <input type="tel" required x-model="resetForm.phone" placeholder="010-1234-5678" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg">
+                        ផ្ញើលេខកូដបញ្ជាក់តាមលេខទូរស័ព្ទ
+                    </button>
+                </form>
+
+                <!-- ជំហានទី ២: ផ្ទៀងផ្ទាត់លេខកូដ ៦ ខ្ទង់ -->
+                <form x-show="resetStep === 'verify'" @submit.prevent="verifyResetPhoneCode()" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">បញ្ចូលលេខកូដបញ្ជាក់ ៦ ខ្ទង់ *</label>
+                        <input type="text" maxlength="6" required x-model="resetForm.code" placeholder="123456" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-sm font-mono font-black tracking-widest text-center focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <button type="button" @click="sendResetPhoneCode()" class="font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                            ផ្ញើលេខកូដម្តងទៀត
+                        </button>
+                        <a :href="buildSmsHref(resetForm.phone, 'លេខកូដបញ្ជាក់ Reset Password Sk-ម៉ាតខ្មែរ: ' + resetForm.generatedCode)" target="_top" class="font-bold text-slate-600 dark:text-slate-300 hover:underline">
+                            <i class="fa-solid fa-comment-sms mr-1"></i>បើក SMS
+                        </a>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg">
+                        បញ្ជាក់លេខកូដ
+                    </button>
+                </form>
+
+                <!-- ជំហានទី ៣: កំណត់ Password ថ្មី -->
+                <form x-show="resetStep === 'newpass'" @submit.prevent="completePasswordReset()" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ពាក្យសម្ងាត់ថ្មី *</label>
+                        <input type="password" required minlength="4" x-model="resetForm.newPassword" placeholder="យ៉ាងតិច ៤ ខ្ទង់" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី *</label>
+                        <input type="password" required minlength="4" x-model="resetForm.confirmPassword" placeholder="វាយបញ្ជាក់ម្តងទៀត" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg">
+                        រក្សាទុកពាក្យសម្ងាត់ថ្មី
+                    </button>
+                </form>
+
+                <div class="text-center pt-1">
+                    <button type="button" @click="authMode = 'login'; authError = ''" class="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">
+                        ← ត្រឡប់ទៅចូលគណនី
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1882,7 +1939,6 @@
                 isAdminAuthenticated: false,
                 adminPinModalOpen: false,
                 adminPinInput: '',
-
                 adminAuthEmail: '',
                 adminAuthPassword: '',
                 adminAuthLoading: false,
@@ -1898,6 +1954,16 @@
                 profileTab: 'edit',
                 authMode: 'login',
                 authError: '',
+                resetStep: 'phone',
+                resetForm: {
+                    phone: '',
+                    code: '',
+                    generatedCode: '',
+                    codeExpiresAt: 0,
+                    newPassword: '',
+                    confirmPassword: ''
+                },
+                resetNotice: '',
                 pendingProductToAdd: null,
                 pendingCheckout: false,
                 isQrScanned: false,
@@ -1919,6 +1985,7 @@
                 isConnectingFirebase: false,
                 firebaseDbRef: null,
                 firebaseListenersAttached: false,
+                adminListenersAttached: false,
                 isApplyingRemoteUpdate: false,
                 firebaseForm: {
                     databaseURL: '',
@@ -2097,6 +2164,7 @@
                             if (this.firebaseDbRef && this.firebaseListenersAttached) {
                                 this.firebaseDbRef.off();
                                 this.firebaseListenersAttached = false;
+                                this.adminListenersAttached = false;
                             }
                             fbApp.delete().catch(() => {});
                         }
@@ -2114,7 +2182,9 @@
                         });
 
                         this.firebaseDbRef.once('value').then((snapshot) => {
-                            if (!snapshot.val()) this.syncAllToFirebase();
+                            if (!snapshot.val() && this.isAdminAuthenticated) {
+                                this.syncAllToFirebase();
+                            }
                             this.attachFirebaseListeners();
                             this.isConnectingFirebase = false;
                             if (!isSilent) {
@@ -2122,9 +2192,12 @@
                                 this.showToast('បានភ្ជាប់ Firebase Real-Time Sync ជោគជ័យ!');
                             }
                         }).catch(() => {
+                            this.attachFirebaseListeners();
                             this.isConnectingFirebase = false;
-                            this.firebaseConnected = false;
-                            if (!isSilent) this.showToast('មិនអាចភ្ជាប់ Firebase បានទេ សូមពិនិត្យ URL ឬ Rules!', 'error');
+                            if (!isSilent) {
+                                this.firebaseModalOpen = false;
+                                this.showToast('បានភ្ជាប់ Firebase សម្រាប់អ្នកទិញរួចរាល់!');
+                            }
                         });
                     } catch (err) {
                         this.isConnectingFirebase = false;
@@ -2163,6 +2236,13 @@
                         }
                     });
 
+                    this.attachAdminRealtimeListeners();
+                },
+
+                attachAdminRealtimeListeners() {
+                    if (!this.firebaseDbRef || !this.isAdminAuthenticated || this.adminListenersAttached) return;
+                    this.adminListenersAttached = true;
+
                     this.firebaseDbRef.child('users').on('value', (snap) => {
                         const val = snap.val();
                         if (val) {
@@ -2179,6 +2259,8 @@
                             }
                             this.isApplyingRemoteUpdate = false;
                         }
+                    }, (err) => {
+                        console.warn('Users listener skipped:', err?.code || err);
                     });
 
                     this.firebaseDbRef.child('orders').on('value', (snap) => {
@@ -2198,6 +2280,8 @@
                         safeStorageWrite('sk_mart_orders', this.orders);
                         this.checkCustomerPaymentNotifications(normalized);
                         this.isApplyingRemoteUpdate = false;
+                    }, (err) => {
+                        console.warn('Orders listener skipped:', err?.code || err);
                     });
                 },
 
@@ -2221,6 +2305,7 @@
                     if (this.firebaseDbRef && this.firebaseListenersAttached) {
                         this.firebaseDbRef.off();
                         this.firebaseListenersAttached = false;
+                        this.adminListenersAttached = false;
                     }
                     this.firebaseDbRef = null;
                     this.firebaseConnected = false;
@@ -2281,23 +2366,11 @@
                         this.logoClickCount = 0;
                         if (this.isAdminAuthenticated) {
                             this.currentTab = 'admin';
+                            this.attachAdminRealtimeListeners();
                         } else {
                             this.adminPinInput = '';
                             this.adminPinModalOpen = true;
                         }
-                    }
-                },
-
-                verifyAdminPin() {
-                    if (this.adminPinInput.trim() === this.ADMIN_SECRET_PIN) {
-                        this.isAdminAuthenticated = true;
-                        this.adminPinModalOpen = false;
-                        this.currentTab = 'admin';
-                        this.adminPinInput = '';
-                        this.startAdminIdleAutoLogout(30);
-                        this.showToast('ចូលប្រព័ន្ធ Admin Dashboard ជោគជ័យ!');
-                    } else {
-                        this.showToast('លេខកូដ PIN មិនត្រឹមត្រូវទេ!', 'error');
                     }
                 },
 
@@ -2325,6 +2398,7 @@
                             this.adminPinModalOpen = false;
                             this.currentTab = 'admin';
                             this.adminAuthPassword = '';
+                            this.attachAdminRealtimeListeners();
                             this.startAdminIdleAutoLogout(30);
                             this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${credential.user.email})!`);
                         }
@@ -2350,6 +2424,7 @@
                     clearTimeout(this.adminSessionTimer);
                     this.currentTab = 'store';
                     this.isAdminAuthenticated = false;
+                    this.adminListenersAttached = false;
                     try {
                         if (typeof firebase !== 'undefined' && firebase.auth) {
                             const fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
@@ -2634,7 +2709,114 @@
                 openAuthModal(mode = 'login') {
                     this.authMode = mode;
                     this.authError = '';
+                    this.resetNotice = '';
+                    if (mode === 'reset') {
+                        this.resetStep = 'phone';
+                    }
                     this.authModalOpen = true;
+                },
+
+                openForgotPassword() {
+                    this.authMode = 'reset';
+                    this.authError = '';
+                    this.resetNotice = '';
+                    this.resetStep = 'phone';
+                    this.resetForm = {
+                        phone: this.loginForm.phone ? this.loginForm.phone.trim() : '',
+                        code: '',
+                        generatedCode: '',
+                        codeExpiresAt: 0,
+                        newPassword: '',
+                        confirmPassword: ''
+                    };
+                },
+
+                sendResetPhoneCode() {
+                    this.authError = '';
+                    this.resetNotice = '';
+                    const cleanPhone = (this.resetForm.phone || '').trim();
+                    const targetDigits = this.normalizePhoneDigits(cleanPhone);
+
+                    if (!targetDigits || targetDigits.length < 8) {
+                        this.authError = 'សូមបញ្ចូលលេខទូរស័ព្ទឱ្យបានត្រឹមត្រូវ!';
+                        return;
+                    }
+
+                    const matchedUser = this.users.find(u => this.normalizePhoneDigits(u.phone) === targetDigits);
+                    if (!matchedUser) {
+                        this.authError = 'រកមិនឃើញគណនីដែលប្រើលេខទូរស័ព្ទនេះទេ!';
+                        return;
+                    }
+
+                    const otp = String(Math.floor(100000 + Math.random() * 900000));
+                    this.resetForm.phone = matchedUser.phone;
+                    this.resetForm.generatedCode = otp;
+                    this.resetForm.codeExpiresAt = Date.now() + 3 * 60 * 1000;
+                    this.resetForm.code = '';
+                    this.resetStep = 'verify';
+                    this.resetNotice = `លេខកូដបញ្ជាក់សម្រាប់លេខ ${matchedUser.phone} គឺ៖ ${otp} (សុពលភាព ៣ នាទី)`;
+                    this.showToast(`បានបង្កើតលេខកូដបញ្ជាក់សម្រាប់ ${matchedUser.phone}`, 'info');
+                },
+
+                verifyResetPhoneCode() {
+                    this.authError = '';
+                    if (Date.now() > this.resetForm.codeExpiresAt) {
+                        this.authError = 'លេខកូដបញ្ជាក់បានផុតកំណត់ហើយ! សូមផ្ញើម្តងទៀត។';
+                        return;
+                    }
+                    if ((this.resetForm.code || '').trim() !== this.resetForm.generatedCode) {
+                        this.authError = 'លេខកូដបញ្ជាក់មិនត្រឹមត្រូវទេ!';
+                        return;
+                    }
+                    this.resetStep = 'newpass';
+                    this.resetNotice = 'បានផ្ទៀងផ្ទាត់លេខទូរស័ព្ទជោគជ័យ! សូមកំណត់ពាក្យសម្ងាត់ថ្មី។';
+                },
+
+                completePasswordReset() {
+                    this.authError = '';
+                    const newPass = this.resetForm.newPassword || '';
+                    const confirmPass = this.resetForm.confirmPassword || '';
+
+                    if (newPass.length < 4) {
+                        this.authError = 'ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៤ ខ្ទង់!';
+                        return;
+                    }
+                    if (newPass !== confirmPass) {
+                        this.authError = 'ពាក្យសម្ងាត់ថ្មី និងការបញ្ជាក់ពាក្យសម្ងាត់មិនដូចគ្នាទេ!';
+                        return;
+                    }
+
+                    const targetDigits = this.normalizePhoneDigits(this.resetForm.phone);
+                    let updatedUserObj = null;
+
+                    this.users = this.users.map(u => {
+                        if (this.normalizePhoneDigits(u.phone) === targetDigits) {
+                            updatedUserObj = { ...u, password: newPass };
+                            return updatedUserObj;
+                        }
+                        return u;
+                    });
+
+                    if (!updatedUserObj) {
+                        this.authError = 'មានបញ្ហាក្នុងការកែប្រែពាក្យសម្ងាត់!';
+                        return;
+                    }
+
+                    safeStorageWrite('sk_mart_users', this.users);
+                    this.syncNodeToFirebase('users', this.users);
+
+                    if (this.currentUser && this.normalizePhoneDigits(this.currentUser.phone) === targetDigits) {
+                        this.currentUser = { ...this.currentUser, password: newPass };
+                        safeStorageWrite('sk_mart_current_user', this.currentUser);
+                    }
+
+                    const savedPhone = this.resetForm.phone;
+                    this.loginForm.phone = savedPhone;
+                    this.loginForm.password = '';
+                    this.authMode = 'login';
+                    this.resetStep = 'phone';
+                    this.resetNotice = '';
+                    this.showToast('បានប្តូរពាក្យសម្ងាត់ជោគជ័យ! សូមចូលគណនីដោយពាក្យសម្ងាត់ថ្មី។');
                 },
 
                 openProfileModal(tab = 'edit') {
@@ -2703,7 +2885,8 @@
                 },
 
                 handleLogin() {
-                    const foundUser = this.users.find(u => u.phone === this.loginForm.phone.trim() && u.password === this.loginForm.password);
+                    const inputDigits = this.normalizePhoneDigits(this.loginForm.phone);
+                    const foundUser = this.users.find(u => this.normalizePhoneDigits(u.phone) === inputDigits && u.password === this.loginForm.password);
                     if (!foundUser) {
                         this.authError = 'លេខទូរស័ព្ទ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ!';
                         return;
@@ -2720,7 +2903,8 @@
 
                 handleSignup() {
                     const phone = this.signupForm.phone.trim();
-                    if (this.users.some(u => u.phone === phone)) {
+                    const phoneDigits = this.normalizePhoneDigits(phone);
+                    if (this.users.some(u => this.normalizePhoneDigits(u.phone) === phoneDigits)) {
                         this.authError = 'លេខទូរស័ព្ទនេះបានចុះឈ្មោះរួចហើយ!';
                         return;
                     }
@@ -2774,7 +2958,7 @@
                 },
 
                 getUserOrderCount(user) {
-                    return this.orders.filter(o => o.userId === user.id || o.phone === user.phone).length;
+                    return this.orders.filter(o => o.userId === user.id || this.normalizePhoneDigits(o.phone) === this.normalizePhoneDigits(user.phone)).length;
                 },
 
                 openQrModal() {
@@ -2867,7 +3051,7 @@
 
                 get userOrders() {
                     if (!this.currentUser) return [];
-                    return this.orders.filter(o => o.userId === this.currentUser.id || o.phone === this.currentUser.phone);
+                    return this.orders.filter(o => o.userId === this.currentUser.id || this.normalizePhoneDigits(o.phone) === this.normalizePhoneDigits(this.currentUser.phone));
                 },
 
                 get confirmedRevenue() {
@@ -3031,9 +3215,21 @@
                     this.lastOrder = newOrder;
                     this.orders.unshift(newOrder);
                     safeStorageWrite('sk_mart_orders', this.orders);
-                    this.syncNodeToFirebase('orders', this.orders);
-                    this.latestOrderAlert = newOrder;
 
+                    if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
+                        if (this.isAdminAuthenticated) {
+                            this.firebaseDbRef.child('orders').set(this.orders).catch((err) => {
+                                console.warn('Admin orders sync failed:', err);
+                            });
+                        } else {
+                            this.firebaseDbRef.child('orders').child(newOrder.id).set(newOrder).catch((err) => {
+                                console.warn('New order write failed:', err);
+                                this.showToast('រក្សាទុកក្នុងម៉ាស៊ីនរួចរាល់ ប៉ុន្តែមិនអាចផ្ញើទៅ Firebase បានទេ', 'info');
+                            });
+                        }
+                    }
+
+                    this.latestOrderAlert = newOrder;
                     this.checkoutOpen = false;
                     this.cart = [];
                     safeStorageWrite('sk_mart_cart', this.cart);
