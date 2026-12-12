@@ -3,23 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer) - ហាងទំនិញខ្មែរ-កូរ៉េ អនឡាញ</title>
-
-    <!-- Google Fonts: Kantumruy Pro for crisp Khmer & Latin typography -->
+    <title>Sk-ម៉ាតខ្មែរ - ហាងទំនិញអនឡាញ & ប្រព័ន្ធគ្រប់គ្រង</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Kantumruy Pro -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2pdf.js Library for Clean Khmer & Korean PDF Sales Report Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Firebase App & Realtime Database Compat SDK for Real-Time Multi-Device Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    },
                     fontFamily: {
                         sans: ['"Kantumruy Pro"', 'sans-serif'],
                     }
@@ -28,52 +42,45 @@
         };
     </script>
 
-    <!-- Tone.js for Order Notification Bell Sound -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
-    <!-- QRCode.js for Store QR Generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-    <!-- html2pdf.js for Exporting Sales Report PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-    <!-- Firebase SDK (Compat v10 for Realtime Database & Email/Password Auth) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
     <style>
         [x-cloak] { display: none !important; }
-
-        @keyframes bellRing {
-            0%, 100% { transform: rotate(0deg); }
-            15% { transform: rotate(16deg); }
-            30% { transform: rotate(-14deg); }
-            45% { transform: rotate(10deg); }
-            60% { transform: rotate(-8deg); }
-            75% { transform: rotate(4deg); }
+        body {
+            font-family: 'Kantumruy Pro', sans-serif !important;
         }
-        .animate-bell {
-            animation: bellRing 1.3s ease-in-out infinite;
-            transform-origin: top center;
-        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #qrcode img, #qrcode canvas { margin: 0 auto; border-radius: 12px; }
 
-        @keyframes popScale {
+        /* Micro-interactions: Heart Pop & Cart Bump */
+        @keyframes heartPop {
             0% { transform: scale(1); }
-            50% { transform: scale(1.28); }
+            35% { transform: scale(1.4); }
+            70% { transform: scale(0.9); }
             100% { transform: scale(1); }
         }
-        .animate-bump {
-            animation: popScale 0.35s ease-out;
+        .animate-heart-pop {
+            animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* Print Styles for Receipt Preview (Standard A4 & Thermal 58/80mm) */
+        @keyframes cartBump {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.22); }
+            75% { transform: scale(0.94); }
+            100% { transform: scale(1); }
+        }
+        .animate-cart-bump {
+            animation: cartBump 0.35s ease-out;
+        }
+
+        /* Thermal / Standard Receipt Print Styles */
         @media print {
             body * {
                 visibility: hidden !important;
-            }
-            .no-print {
-                display: none !important;
             }
             #printable-receipt-area,
             #printable-receipt-area * {
@@ -83,473 +90,703 @@
                 position: fixed !important;
                 left: 0 !important;
                 top: 0 !important;
-                width: 100% !important;
-                border: none !important;
-                box-shadow: none !important;
+                margin: 0 !important;
                 background: #ffffff !important;
                 color: #000000 !important;
+                box-shadow: none !important;
+                border: none !important;
+                z-index: 99999 !important;
+            }
+            #printable-receipt-area.receipt-mode-standard {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 16px !important;
             }
             #printable-receipt-area.receipt-mode-thermal {
-                max-width: 72mm !important;
-                padding: 4mm !important;
+                width: 76mm !important;
+                max-width: 76mm !important;
+                padding: 6px !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
             }
         }
     </style>
 </head>
-<body x-data="storeApp()" x-init="initApp()" class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300 antialiased">
 
-    <!-- ==================== FLOATING TOAST NOTIFICATIONS ==================== -->
-    <div class="fixed bottom-4 right-4 z-[70] space-y-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print">
+<body x-data="storeApp()" x-init="initApp()" :class="{ 'dark bg-slate-950 text-slate-100': darkMode, 'bg-slate-50 text-slate-800': !darkMode }" class="font-sans min-h-screen flex flex-col transition-colors duration-300 relative overflow-x-hidden">
+
+    <!-- Toast Notifications -->
+    <div class="fixed bottom-5 right-5 z-[70] flex flex-col space-y-2 pointer-events-none no-print">
         <template x-for="toast in toasts" :key="toast.id">
             <div x-show="toast.visible"
-                 x-transition
-                 :class="{
-                     'bg-emerald-600 text-white border-emerald-500': toast.type === 'success',
-                     'bg-rose-600 text-white border-rose-500': toast.type === 'error',
-                     'bg-slate-900 text-white border-slate-700': toast.type === 'info'
-                 }"
-                 class="pointer-events-auto p-3.5 rounded-2xl shadow-2xl border flex items-center space-x-3 text-xs font-bold">
-                <i :class="{
-                    'fa-solid fa-circle-check': toast.type === 'success',
-                    'fa-solid fa-circle-exclamation': toast.type === 'error',
-                    'fa-solid fa-bell': toast.type === 'info'
-                }" class="text-base flex-shrink-0"></i>
-                <span class="flex-1 leading-relaxed" x-text="toast.message"></span>
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                 :class="toast.type === 'error' ? 'bg-rose-600' : (toast.type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600')"
+                 class="pointer-events-auto px-4 py-3 rounded-2xl text-white shadow-xl flex items-center space-x-3 text-sm font-medium border border-white/20 max-w-sm">
+                <i :class="toast.type === 'error' ? 'fa-solid fa-circle-exclamation' : (toast.type === 'info' ? 'fa-solid fa-circle-info' : 'fa-solid fa-circle-check')"></i>
+                <span x-text="toast.message"></span>
             </div>
         </template>
     </div>
 
-    <!-- ==================== CUSTOMER PAYMENT RECEIVED NOTIFICATION BANNER ==================== -->
-    <div x-show="customerPaymentBanner" x-cloak class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-4 py-3 shadow-lg relative z-40 no-print">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-            <div class="flex items-center space-x-2.5 text-center sm:text-left">
-                <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-circle-check"></i>
+    <!-- Real-time Admin Order Alert Banner -->
+    <div x-show="currentTab === 'admin' && isAdminAuthenticated && latestOrderAlert" x-cloak
+         class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-4 py-3 shadow-lg border-b border-emerald-400/30 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center animate-bounce">
+                    <i class="fa-solid fa-bell"></i>
                 </span>
                 <div>
-                    <span class="font-black" x-text="customerPaymentBanner?.message"></span>
-                    <span class="opacity-90 ml-1" x-text="'(វិក្កយបត្រ៖ ' + (customerPaymentBanner?.orderId || '') + ' • ₩' + formatWon(customerPaymentBanner?.total || 0) + ')'"></span>
+                    <span class="font-black">សារបញ្ជាក់ការវេរប្រាក់ថ្មីចូល!</span>
+                    <span class="ml-1" x-text="latestOrderAlert ? `${latestOrderAlert.name} បានបញ្ជាក់វេរ ₩${formatWon(latestOrderAlert.total)} មក Woori Bank (${latestOrderAlert.bankAccount} - ${latestOrderAlert.bankHolder || wooriBankHolder})` : ''"></span>
                 </div>
             </div>
-            <button type="button" @click="dismissCustomerPaymentBanner()" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-[11px] whitespace-nowrap">
-                យល់ព្រម
+            <button type="button" @click="latestOrderAlert = null" class="px-3 py-1 rounded-xl bg-black/20 hover:bg-black/30 text-xs font-bold">
+                បិទសារ
             </button>
         </div>
     </div>
 
-    <!-- ==================== TOP NAVIGATION HEADER ==================== -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-            <!-- Brand Logo (Click 5 times quickly to open Admin Firebase Auth Login Modal) -->
-            <div @click="handleLogoClick()" class="flex items-center space-x-3 cursor-pointer select-none group">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
-                    Sk
-                </div>
+    <!-- Real-time Customer Payment Confirmation Banner -->
+    <div x-show="currentTab === 'store' && customerPaymentBanner" x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-4 py-3.5 shadow-xl border-b border-emerald-300/30 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center space-x-3">
+                <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0 animate-bounce">
+                    <i class="fa-solid fa-circle-check"></i>
+                </span>
                 <div>
-                    <div class="flex items-center space-x-1.5">
-                        <span class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Sk-ម៉ាតខ្មែរ</span>
-                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">KR-KH</span>
+                    <div class="font-black text-sm" x-text="customerPaymentBanner?.message"></div>
+                    <div class="text-[11px] text-emerald-100 mt-0.5" x-text="customerPaymentBanner ? `វិក្កយបត្រ: ${customerPaymentBanner.orderId} • ទឹកប្រាក់: ₩${formatWon(customerPaymentBanner.total)} • លេខទូរស័ព្ទ: ${customerPaymentBanner.phone}` : ''"></div>
+                </div>
+            </div>
+            <button type="button" @click="dismissCustomerPaymentBanner()" class="px-3.5 py-1.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black shadow-sm transition-colors">
+                យល់ព្រម / បិទសារ
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 transition-colors duration-300 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+
+                <!-- Store Brand & Logo (5 taps within 1.5s triggers Admin modal) -->
+                <div class="flex items-center space-x-3 cursor-pointer group select-none" @click="handleLogoClick()">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-store text-lg sm:text-xl"></i>
                     </div>
-                    <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 block">គ្រឿងទេស & ម្ហូបខ្មែរនៅកូរ៉េ</span>
+                    <div class="flex flex-col">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">Sk-ម៉ាតខ្មែរ</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-widest -mt-1 uppercase">Asian & Fresh Grocery</span>
+                    </div>
+                </div>
+
+                <!-- Admin Active Indicator Pill -->
+                <div x-show="currentTab === 'admin' && isAdminAuthenticated" x-cloak class="flex items-center space-x-2">
+                    <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-amber-400 text-xs font-black flex items-center space-x-2 shadow-sm">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Admin Mode</span>
+                    </span>
+                    <button type="button" @click="exitAdminMode()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition-colors">
+                        ត្រឡប់ទៅហាង
+                    </button>
+                </div>
+
+                <!-- Storefront Controls -->
+                <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                    <!-- Quick Admin Access Button -->
+                    <button type="button" x-show="currentTab === 'store'" @click="isAdminAuthenticated ? (currentTab = 'admin', attachAdminRealtimeListeners()) : (adminPinInput = '', adminPinModalOpen = true)"
+                            class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors flex items-center space-x-1.5 border border-slate-200/70 dark:border-slate-700/70"
+                            title="ចូលគ្រប់គ្រងហាង (Firebase Admin)">
+                        <i class="fa-solid fa-user-shield text-sm text-amber-500"></i>
+                        <span class="hidden md:inline text-xs font-bold">Admin</span>
+                    </button>
+
+                    <!-- Search Input for Desktop in Store Tab -->
+                    <div x-show="currentTab === 'store'" class="hidden xl:flex relative w-52">
+                        <input type="text" x-model="searchQuery" placeholder="ស្វែងរកទំនិញ..." class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        <button type="button" x-show="searchQuery" @click="searchQuery = ''" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- QR Code Modal Trigger Button -->
+                    <button type="button" @click="openQrModal()" class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors flex items-center space-x-1.5 border border-transparent hover:border-slate-200 dark:hover:border-slate-700" title="បង្ហាញ QR Code កុម្ម៉ង់ទំនិញ">
+                        <i class="fa-solid fa-qrcode text-base sm:text-lg text-emerald-600 dark:text-emerald-400"></i>
+                        <span class="hidden lg:inline text-xs font-bold">QR កុម្ម៉ង់</span>
+                    </button>
+
+                    <!-- Dark/Light Theme Toggle -->
+                    <button type="button" @click="toggleDarkMode()" class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="ផ្លាស់ប្តូរ Theme">
+                        <i x-show="!darkMode" class="fa-solid fa-moon text-base sm:text-lg"></i>
+                        <i x-show="darkMode" class="fa-solid fa-sun text-base sm:text-lg text-amber-400" x-cloak></i>
+                    </button>
+
+                    <!-- Wishlist Counter (Store View) -->
+                    <button type="button" x-show="currentTab === 'store'" @click="showWishlistModal = true" class="relative p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="បញ្ជីប្រាថ្នា">
+                        <i class="fa-regular fa-heart text-base sm:text-lg" :class="{ 'animate-heart-pop text-rose-500': wishlistBump }"></i>
+                        <span x-show="wishlist.length > 0" x-text="wishlist.length" class="absolute top-1 right-1 w-4 h-4 text-[10px] font-bold text-white bg-rose-500 rounded-full flex items-center justify-center"></span>
+                    </button>
+
+                    <!-- Cart Trigger Button (Store View) -->
+                    <button type="button" x-show="currentTab === 'store'" @click="cartOpen = true" :class="{ 'animate-cart-bump': cartBump }" class="relative p-2.5 sm:px-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition-all shadow-md hover:shadow-emerald-500/25 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-basket-shopping text-sm sm:text-base"></i>
+                        <span class="hidden sm:inline text-xs sm:text-sm font-semibold">កន្ត្រក</span>
+                        <span x-show="cartTotalItems > 0" x-text="cartTotalItems" class="bg-white text-emerald-700 font-bold text-xs px-2 py-0.5 rounded-full shadow-inner"></span>
+                    </button>
+
+                    <!-- Customer Account Button -->
+                    <div class="relative">
+                        <button type="button" x-show="!currentUser" @click="openAuthModal('login')" class="px-3 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-right-to-bracket text-emerald-400"></i>
+                            <span>ចូលគណនី</span>
+                        </button>
+
+                        <button type="button" x-show="currentUser" x-cloak @click="openProfileModal('edit')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center space-x-2 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors">
+                            <template x-if="currentUser?.avatar">
+                                <img :src="currentUser.avatar" :alt="currentUser.name" class="w-7 h-7 rounded-full object-cover border border-emerald-400 shadow-sm">
+                            </template>
+                            <template x-if="!currentUser?.avatar">
+                                <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black shadow-sm" x-text="(currentUser?.name || 'U').charAt(0).toUpperCase()"></div>
+                            </template>
+                            <span class="hidden sm:inline max-w-[95px] truncate" x-text="currentUser?.name"></span>
+                            <i class="fa-solid fa-pen text-[10px] opacity-60 hidden sm:inline"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Desktop Search Bar -->
-            <div x-show="currentTab === 'store'" class="hidden md:block flex-1 max-w-md mx-4">
+            <!-- Mobile Subheader Search for Store View -->
+            <div x-show="currentTab === 'store'" class="xl:hidden pb-3">
                 <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" x-model="searchQuery" placeholder="ស្វែងរកសាច់ ត្រី បន្លែ អង្ករ គ្រឿងទេស..."
-                           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm focus:outline-none transition-all">
-                    <button type="button" x-show="searchQuery" @click="searchQuery = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
+                    <input type="text" x-model="searchQuery" placeholder="ស្វែងរកទំនិញស្រស់ៗ និងសម្ភារៈ..." class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
                 </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
-                <!-- Admin Badge Switch if Authenticated -->
-                <button type="button" x-show="isAdminAuthenticated" x-cloak
-                        @click="currentTab = currentTab === 'admin' ? 'store' : 'admin'"
-                        class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center space-x-1.5 shadow-sm transition-all">
-                    <i :class="currentTab === 'admin' ? 'fa-solid fa-store' : 'fa-solid fa-user-shield'"></i>
-                    <span class="hidden sm:inline" x-text="currentTab === 'admin' ? 'ទៅមុខហាង' : 'ផ្ទាំង Admin'"></span>
-                </button>
-
-                <!-- QR Code Button -->
-                <button type="button" @click="openQrModal()" title="បង្ហាញ QR Code ហាង"
-                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-                    <i class="fa-solid fa-qrcode text-sm sm:text-base"></i>
-                </button>
-
-                <!-- Dark Mode Toggle -->
-                <button type="button" @click="toggleDarkMode()" title="ប្តូរពន្លឺ / ងងឹត"
-                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-                    <i :class="darkMode ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon'" class="text-sm sm:text-base"></i>
-                </button>
-
-                <!-- Wishlist Button -->
-                <button type="button" @click="showWishlistModal = true" title="បញ្ជីប្រាថ្នា"
-                        :class="wishlistBump ? 'animate-bump' : ''"
-                        class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-                    <i class="fa-solid fa-heart text-rose-500 text-sm sm:text-base"></i>
-                    <span x-show="wishlist.length > 0" x-text="wishlist.length"
-                          class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center"></span>
-                </button>
-
-                <!-- Cart Button -->
-                <button type="button" @click="cartOpen = true" title="កន្ត្រកទំនិញ"
-                        :class="cartBump ? 'animate-bump' : ''"
-                        class="relative p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 transition-all flex items-center space-x-1.5">
-                    <i class="fa-solid fa-basket-shopping text-sm sm:text-base"></i>
-                    <span x-show="cartTotalItems > 0" x-text="cartTotalItems"
-                          class="px-1.5 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-black"></span>
-                </button>
-
-                <!-- Customer Account Button -->
-                <template x-if="!currentUser">
-                    <button type="button" @click="openAuthModal('login')"
-                            class="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center space-x-1.5 transition-colors">
-                        <i class="fa-solid fa-user"></i>
-                        <span class="hidden sm:inline">ចូលគណនី</span>
-                    </button>
-                </template>
-                <template x-if="currentUser">
-                    <button type="button" @click="openProfileModal('edit')"
-                            class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center space-x-2">
-                        <template x-if="currentUser.avatar">
-                            <img :src="currentUser.avatar" alt="Avatar" class="w-6 h-6 rounded-full object-cover" @error="currentUser.avatar = ''">
-                        </template>
-                        <template x-if="!currentUser.avatar">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-black" x-text="(currentUser.name || 'U').charAt(0).toUpperCase()"></span>
-                        </template>
-                        <span class="max-w-[80px] truncate hidden sm:inline" x-text="currentUser.name"></span>
-                    </button>
-                </template>
             </div>
         </div>
     </header>
 
-    <!-- ==================== STOREFRONT VIEW ==================== -->
-    <main x-show="currentTab === 'store'" class="flex-1 no-print">
-        <!-- Hero Banner -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white py-10 sm:py-14">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                <div class="max-w-xl space-y-4 text-center md:text-left">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                        <i class="fa-solid fa-truck-fast mr-1.5"></i> ទិញចាប់ពី ₩50,000 ឡើងទៅ FREE ដឹកជញ្ជូន!
+    <!-- QR Scan Welcome Banner -->
+    <div x-show="isQrScanned && !currentUser && currentTab === 'store'" x-cloak class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-bold shadow-md flex flex-wrap items-center justify-center gap-3 no-print">
+        <span><i class="fa-solid fa-qrcode mr-1.5"></i> ស្វាគមន៍ការស្គែន QR Code! សូមធ្វើការ Login ឬ Sign Up ជាមុនសិន ដើម្បីអាចកុម្ម៉ង់ទំនិញបាន។</span>
+        <button type="button" @click="openAuthModal('login')" class="px-3 py-1 bg-white text-orange-600 rounded-xl text-xs font-black hover:bg-orange-50 transition-colors shadow-sm">
+            Login / Sign Up ឥឡូវនេះ
+        </button>
+    </div>
+
+    <!-- ==================== STORE VIEW ==================== -->
+    <div x-show="currentTab === 'store'" class="flex-1 flex flex-col no-print">
+        <!-- Hero Banner Section -->
+        <section class="bg-gradient-to-r from-emerald-900 via-slate-900 to-teal-950 text-white py-10 sm:py-14 px-4 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#22c55e_1px,transparent_1px)] [background-size:20px_20px]"></div>
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+                <div class="max-w-xl text-center md:text-left">
+                    <span class="inline-flex items-center gap-2 py-1 px-3.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-4">
+                        <i class="fa-solid fa-truck-fast"></i> ដឹកជញ្ជូនរហ័សទូទាំងប្រទេសកូរ៉េ (₩)
                     </span>
-                    <h1 class="text-2xl sm:text-4xl font-black leading-tight">
-                        ម្ហូបអាហារ និងគ្រឿងទេសខ្មែរស្រស់ៗ ដល់មុខផ្ទះអ្នកនៅកូរ៉េ
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-snug mb-4">
+                        ទំនិញស្រស់ៗ និងសម្ភារៈផ្ទះបាយគុណភាពខ្ពស់
                     </h1>
-                    <p class="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
-                        កុម្ម៉ង់ងាយស្រួល ទូទាត់តាម Woori Bank រហ័សទាន់ចិត្ត។ <strong>ដឹកជញ្ជូនឥតគិតថ្លៃ (₩0)</strong> សម្រាប់ការទិញចាប់ពី <strong>₩50,000</strong> ឡើងទៅ (ក្រោម ₩50,000 គិតថ្លៃដឹក ₩4,000)។
+                    <p class="text-slate-300 text-xs sm:text-sm md:text-base mb-6 leading-relaxed">
+                        ហាងអនឡាញ <span class="font-bold text-emerald-400">Sk-ម៉ាតខ្មែរ</span> មានលក់ម្ហូបអាហារ បន្លែ ត្រីសាច់ គ្រឿងទេស និងសម្ភារៈផ្ទះបាយគ្រប់មុខ ទូទាត់ជាលុយវ៉ុនកូរ៉េ (₩) ដោយវេរប្រាក់ចូល <span class="font-bold text-sky-300">Woori Bank (01020393998 - 김민지 / 쫌너뜨러찌아)</span> ប្រកបដោយទំនុកចិត្ត!
                     </p>
-                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
-                        <button type="button" @click="scrollToProducts()" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/30 transition-all">
-                            ទិញទំនិញឥឡូវនេះ
+                    <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+                        <button type="button" @click="scrollToProducts()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
+                            <span>មើលទំនិញទាំងអស់</span>
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
                         </button>
-                        <button type="button" @click="currentUser ? openProfileModal('orders') : openAuthModal('login')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/20 transition-all">
-                            <i class="fa-solid fa-box-open mr-1.5"></i> តាមដានការកុម្ម៉ង់
+                        <button type="button" @click="openQrModal()" class="px-5 py-3 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 rounded-2xl font-semibold text-xs sm:text-sm transition-all backdrop-blur-sm flex items-center space-x-2">
+                            <i class="fa-solid fa-qrcode text-emerald-400"></i>
+                            <span>ស្គែន QR កុម្ម៉ង់</span>
                         </button>
                     </div>
                 </div>
-
-                <!-- Woori Bank Quick Card -->
-                <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 space-y-3 shadow-2xl">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-black uppercase tracking-wider text-sky-300">WOORI BANK • 우리은행</span>
-                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">គណនីផ្លូវការ</span>
-                    </div>
-                    <div class="bg-slate-950/40 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] text-slate-300 block">លេខគណនីវេរប្រាក់</span>
-                            <span class="text-lg sm:text-xl font-black font-mono text-white" x-text="wooriBankAccount"></span>
-                        </div>
-                        <button type="button" @click="copyWooriAccount()" class="px-3 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs transition-colors">
-                            ចម្លង
-                        </button>
-                    </div>
-                    <div class="text-xs text-emerald-100 flex items-center justify-between">
-                        <span>ឈ្មោះម្ចាស់គណនី៖</span>
-                        <strong x-text="wooriBankHolder"></strong>
+                <div class="w-full md:w-5/12 max-w-md">
+                    <div class="relative">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-3xl blur opacity-30"></div>
+                        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="Fresh Produce" class="relative rounded-3xl shadow-2xl object-cover h-56 sm:h-72 w-full border border-white/10" @error="$event.target.src='https://placehold.co/800x500/064e3b/ffffff?text=Sk-Mart+Khmer'">
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Mobile Search & Filters -->
-        <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-            <div class="md:hidden">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" x-model="searchQuery" placeholder="ស្វែងរកទំនិញ..."
-                           class="w-full pl-9 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                </div>
-            </div>
+        <!-- Product Catalog Main Body -->
+        <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
 
-            <!-- Category Pills & Sort -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center space-x-2 overflow-x-auto pb-2 sm:pb-0">
-                    <template x-for="cat in categories" :key="cat">
-                        <button type="button" @click="selectedCategory = cat"
-                                :class="selectedCategory === cat ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700'"
-                                class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all">
-                            <span x-text="cat === 'All' ? 'ទាំងអស់ (All)' : cat"></span>
+            <!-- Category Scroll Filters -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                        <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                        <span>ប្រភេទទំនិញ (<span x-text="categories.length - 1"></span> Categories)</span>
+                    </h2>
+                    <button type="button" @click="resetFilters()" x-show="selectedCategory !== 'All' || searchQuery !== ''" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                        សម្អាតការជ្រើសរើស
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-2 overflow-x-auto pb-3 pt-1 no-scrollbar">
+                    <template x-for="category in categories" :key="category">
+                        <button type="button" @click="selectedCategory = category"
+                                :class="selectedCategory === category
+                                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20 ring-2 ring-emerald-500/30 font-bold'
+                                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-medium'"
+                                class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-nowrap transition-all duration-200 flex items-center space-x-2">
+                            <span x-text="category"></span>
                         </button>
                     </template>
                 </div>
-
-                <select x-model="sortBy" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none">
-                    <option value="featured">តម្រៀប៖ ណែនាំពិសេស</option>
-                    <option value="price-low">តម្លៃ៖ ទាបទៅខ្ពស់</option>
-                    <option value="price-high">តម្លៃ៖ ខ្ពស់ទៅទាប</option>
-                    <option value="rating">ពេញនិយមបំផុត</option>
-                </select>
             </div>
 
-            <!-- Product Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Toolbar Filters -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                    បង្ហាញទំនិញចំនួន <span x-text="filteredProducts.length" class="font-bold text-slate-800 dark:text-slate-100 text-base"></span> មុខ
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <label class="text-xs text-slate-400 font-semibold whitespace-nowrap">តម្រៀបតាម:</label>
+                    <select x-model="sortBy" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="featured">ទំនិញពេញនិយម</option>
+                        <option value="price-low">តម្លៃ: ពីទាបទៅខ្ពស់ (₩)</option>
+                        <option value="price-high">តម្លៃ: ពីខ្ពស់ទៅទាប (₩)</option>
+                        <option value="rating">ការវាយតម្លៃខ្ពស់</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Empty Results View -->
+            <div x-show="filteredProducts.length === 0" x-cloak class="text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 my-8 shadow-sm">
+                <i class="fa-solid fa-magnifying-glass text-5xl text-slate-300 dark:text-slate-600 mb-4"></i>
+                <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200">មិនមានទំនិញដែលអ្នកស្វែងរកទេ</h3>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1">សូមព្យាយាមផ្លាស់ប្តូរពាក្យស្វែងរក ឬជ្រើសរើសប្រភេទទំនិញផ្សេងទៀត។</p>
+                <button type="button" @click="resetFilters()" class="mt-4 px-5 py-2.5 bg-emerald-600 text-white rounded-2xl text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-md">មើលទំនិញទាំងអស់</button>
+            </div>
+
+            <!-- Product Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 <template x-for="product in filteredProducts" :key="product.id">
-                    <div class="group bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700/70 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col">
-                        <div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-slate-900">
-                            <img :src="product.image" :alt="product.title" @click="openProductModal(product)"
-                                 onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Sk-Mart'"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer">
-                            <span x-show="product.badge" x-text="product.badge"
-                                  class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-black shadow-md"></span>
-                            <button type="button" @click="toggleWishlist(product.id)"
-                                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 flex items-center justify-center shadow-md transition-transform active:scale-90">
-                                <i :class="inWishlist(product.id) ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-500'" class="text-xs"></i>
-                            </button>
-                            <div x-show="product.stockStatus === 'out_of_stock'" class="absolute inset-0 bg-slate-950/60 flex items-center justify-center">
-                                <span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">អស់ពីស្តុក</span>
+                    <div :class="product.stockStatus === 'out_of_stock' ? 'opacity-90 border-slate-200 dark:border-slate-800' : 'border-slate-200/80 dark:border-slate-800/80 hover:shadow-xl hover:-translate-y-1'"
+                         class="group bg-white dark:bg-slate-900/90 rounded-3xl border overflow-hidden shadow-sm transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Product Image -->
+                            <div class="relative pt-[75%] bg-slate-100 dark:bg-slate-950 overflow-hidden cursor-pointer" @click="openProductModal(product)">
+                                <img :src="product.image" :alt="product.title"
+                                     :class="product.stockStatus === 'out_of_stock' ? 'grayscale opacity-70' : 'group-hover:scale-105'"
+                                     class="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
+                                     @error="$event.target.src='https://placehold.co/600x400/e2e8f0/475569?text=Sk-Mart'">
+
+                                <!-- Top-Left Badges -->
+                                <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+                                    <span x-show="product.badge && product.stockStatus !== 'out_of_stock'" x-text="product.badge" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-md"></span>
+                                    <span x-show="product.stockStatus === 'low_stock'" class="bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1">
+                                        <i class="fa-solid fa-fire text-[9px]"></i> នៅសល់តិច
+                                    </span>
+                                    <span x-show="product.stockStatus === 'out_of_stock'" class="bg-slate-800/95 text-rose-300 border border-rose-500/40 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1">
+                                        <i class="fa-solid fa-ban text-[9px]"></i> អស់ពីស្តុក
+                                    </span>
+                                </div>
+
+                                <!-- Out of Stock Overlay -->
+                                <div x-show="product.stockStatus === 'out_of_stock'" class="absolute inset-0 bg-slate-900/35 flex items-center justify-center pointer-events-none">
+                                    <span class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 text-white text-xs font-black tracking-wide border border-white/15 shadow-lg">
+                                        អស់ពីស្តុក
+                                    </span>
+                                </div>
+
+                                <!-- Quick Actions -->
+                                <div class="absolute top-3 right-3 flex flex-col space-y-2 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
+                                    <button type="button" @click.stop="toggleWishlist(product.id)"
+                                            :class="inWishlist(product.id) ? 'bg-rose-500 text-white animate-heart-pop' : 'bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-200 hover:bg-rose-500 hover:text-white'"
+                                            class="p-2 rounded-xl shadow-md backdrop-blur-sm transition-all active:scale-90">
+                                        <i class="fa-solid fa-heart text-xs"></i>
+                                    </button>
+                                    <button type="button" @click.stop="openProductModal(product)" class="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-200 hover:bg-emerald-600 hover:text-white shadow-md backdrop-blur-sm transition-colors" title="មើលលម្អិត">
+                                        <i class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card Info -->
+                            <div class="p-5">
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                                    <span class="font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md" x-text="product.category"></span>
+                                    <div class="flex items-center text-amber-400 space-x-1">
+                                        <i class="fa-solid fa-star text-[10px]"></i>
+                                        <span class="font-bold text-slate-600 dark:text-slate-300" x-text="product.rating || '5.0'"></span>
+                                    </div>
+                                </div>
+                                <h3 @click="openProductModal(product)" x-text="product.title" class="font-bold text-slate-800 dark:text-slate-100 line-clamp-1 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition-colors text-base"></h3>
+                                <p x-text="product.description" class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1 mb-3"></p>
                             </div>
                         </div>
 
-                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                            <div>
-                                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                                    <span x-text="product.category" class="font-bold text-emerald-600 dark:text-emerald-400"></span>
-                                    <span x-show="product.stockStatus === 'low_stock'" class="text-amber-600 font-bold">🔥 នៅសល់តិច</span>
-                                </div>
-                                <h3 @click="openProductModal(product)" x-text="product.title"
-                                    class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-2 cursor-pointer hover:text-emerald-600 transition-colors"></h3>
-                            </div>
-
-                            <div class="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                        <!-- Card Pricing & Add Button -->
+                        <div class="p-5 pt-0">
+                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                                 <div>
-                                    <span x-show="product.oldPrice && product.oldPrice > product.price" class="text-[10px] text-slate-400 line-through block">₩<span x-text="formatWon(product.oldPrice)"></span></span>
-                                    <span class="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400">₩<span x-text="formatWon(product.price)"></span></span>
+                                    <div class="text-lg font-black text-slate-900 dark:text-white">
+                                        ₩<span x-text="formatWon(product.price)"></span>
+                                    </div>
+                                    <span x-show="product.oldPrice" class="text-xs text-slate-400 line-through">
+                                        ₩<span x-text="formatWon(product.oldPrice)"></span>
+                                    </span>
                                 </div>
-                                <button type="button"
-                                        :disabled="product.stockStatus === 'out_of_stock'"
-                                        @click="addToCart(product)"
-                                        class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-bold shadow-sm transition-all flex items-center space-x-1">
-                                    <i class="fa-solid fa-cart-plus"></i>
-                                    <span x-show="getCartItemQuantity(product.id) > 0" x-text="'(' + getCartItemQuantity(product.id) + ')'" class="font-black"></span>
-                                </button>
+
+                                <template x-if="product.stockStatus === 'out_of_stock'">
+                                    <button type="button" disabled class="px-3.5 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold text-xs cursor-not-allowed flex items-center space-x-1.5 border border-slate-300/60 dark:border-slate-700">
+                                        <i class="fa-solid fa-ban text-xs"></i>
+                                        <span>អស់ពីស្តុក</span>
+                                    </button>
+                                </template>
+
+                                <template x-if="product.stockStatus !== 'out_of_stock'">
+                                    <div>
+                                        <template x-if="getCartItemQuantity(product.id) > 0">
+                                            <div class="inline-flex items-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-1 shadow-sm">
+                                                <button type="button" @click.stop="updateCartQuantity(product.id, getCartItemQuantity(product.id) - 1)"
+                                                        class="w-7 h-7 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 font-black text-xs flex items-center justify-center shadow-sm transition-colors active:scale-90">
+                                                    <i class="fa-solid fa-minus text-[10px]"></i>
+                                                </button>
+                                                <span x-text="getCartItemQuantity(product.id)" class="px-2.5 text-xs font-black text-emerald-700 dark:text-emerald-300 min-w-[26px] text-center"></span>
+                                                <button type="button" @click.stop="addToCart(product)"
+                                                        class="w-7 h-7 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-sm transition-colors active:scale-90">
+                                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                                </button>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="getCartItemQuantity(product.id) === 0">
+                                            <button type="button" @click="addToCart(product)" class="px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all duration-200 shadow-md shadow-emerald-600/20 flex items-center space-x-1.5 active:scale-95">
+                                                <i class="fa-solid fa-cart-plus text-sm"></i>
+                                                <span>បន្ថែម</span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>
                 </template>
             </div>
+        </main>
+    </div>
 
-            <div x-show="filteredProducts.length === 0" class="text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
-                <i class="fa-solid fa-box-open text-3xl text-slate-300 mb-3"></i>
-                <p class="text-sm font-bold text-slate-500">រកមិនឃើញទំនិញដែលអ្នកស្វែងរកទេ</p>
-                <button type="button" @click="resetFilters()" class="mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">បង្ហាញទំនិញទាំងអស់</button>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== ADMIN DASHBOARD VIEW (FIREBASE AUTHENTICATED ONLY) ==================== -->
-    <main x-show="currentTab === 'admin' && isAdminAuthenticated" x-cloak class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
-        <!-- Admin Top Bar with Notification Bell -->
-        <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl border border-slate-800">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] uppercase">ADMIN PANEL</span>
-                    <span :class="firebaseConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold" x-text="firebaseConnected ? 'Firebase Live Sync កំពុងដំណើរការ' : 'Offline Mode'"></span>
-                    <span x-show="adminUserEmail" class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 text-[10px] font-mono" x-text="adminUserEmail"></span>
+    <!-- Mobile Floating Cart Bar -->
+    <div x-show="currentTab === 'store' && cartTotalItems > 0 && !cartOpen && !checkoutOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-6"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-6"
+         x-cloak
+         class="fixed bottom-4 inset-x-4 z-40 lg:hidden no-print">
+        <div class="max-w-lg mx-auto bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white p-3.5 rounded-3xl shadow-2xl border border-emerald-500/30 flex items-center justify-between gap-3">
+            <button type="button" @click="cartOpen = true" class="flex items-center space-x-3 text-left flex-1 min-w-0">
+                <div class="relative w-11 h-11 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                    <i class="fa-solid fa-basket-shopping text-base"></i>
+                    <span x-text="cartTotalItems" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] flex items-center justify-center shadow"></span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-2">ផ្ទាំងគ្រប់គ្រងហាង Sk-ម៉ាតខ្មែរ</h1>
-                <p class="text-xs text-slate-400 mt-0.5">គ្រប់គ្រងការកុម្ម៉ង់ បញ្ជាក់ការវេរប្រាក់ Woori Bank ការដឹកជញ្ជូន និងស្តុកទំនិញ</p>
+                <div class="min-w-0">
+                    <span class="text-[11px] text-slate-300 block truncate" x-text="'កន្ត្រកទំនិញ (' + cartTotalItems + ' មុខ)'"></span>
+                    <span class="text-base font-black text-emerald-400">₩<span x-text="formatWon(finalTotal)"></span></span>
+                </div>
+            </button>
+            <button type="button" @click="proceedToCheckout()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg flex items-center space-x-1.5 whitespace-nowrap active:scale-95 transition-transform">
+                <span>ទូទាត់ប្រាក់</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN VIEW ==================== -->
+    <div x-show="currentTab === 'admin' && isAdminAuthenticated" x-cloak class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full no-print">
+
+        <!-- Admin Dashboard Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-gradient-to-r from-slate-900 via-emerald-950 to-teal-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl font-black">ADMIN</div>
+            <div class="relative z-10">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <i class="fa-solid fa-shield-halved"></i> ប្រព័ន្ធគ្រប់គ្រងហាង (ម្ចាស់ហាង)
+                    </span>
+                    <button type="button" @click="openFirebaseModal()"
+                            :class="firebaseConnected ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50' : 'bg-slate-800/90 text-slate-300 border-slate-600/60'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border hover:opacity-90 transition-opacity">
+                        <span :class="firebaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'" class="w-2 h-2 rounded-full"></span>
+                        <span x-text="firebaseConnected ? 'Firebase Live Sync' : 'Local Storage'"></span>
+                    </button>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black">Admin Dashboard</h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">គ្រប់គ្រងផលិតផល អតិថិជន ការដឹកជញ្ជូន ព្រីនវិក្កយបត្រ និងការវេរប្រាក់ Woori Bank (01020393998 - 김민지 / 쫌너뜨러찌아)</p>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" @click="toggleAdminNotifDrawer()"
-                        class="relative px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-black flex items-center space-x-2 transition-all shadow-md">
-                    <i :class="unreadAdminNotificationsCount > 0 ? 'fa-solid fa-bell animate-bell text-amber-400' : 'fa-regular fa-bell text-slate-300'" class="text-base"></i>
-                    <span>កណ្តឹងសារចូល</span>
-                    <span x-show="unreadAdminNotificationsCount > 0"
-                          x-text="unreadAdminNotificationsCount"
-                          class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-sm"></span>
+            <div class="flex flex-wrap gap-2 relative z-10">
+                <button type="button" @click="openFirebaseModal()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-2xl text-xs font-black transition-all shadow-lg shadow-sky-600/30 flex items-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Firebase Sync & API Key</span>
                 </button>
-
-                <button type="button" @click="openFirebaseModal()" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-cloud"></i>
-                    <span>Firebase Config</span>
-                </button>
-                <button type="button" @click="exportSalesReportPDF()" :disabled="isExportingPdf" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" @click="exportSalesReportPDF()" :disabled="isExportingPdf" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white rounded-2xl text-xs font-black transition-all shadow-lg shadow-rose-600/30 flex items-center space-x-2">
                     <i :class="isExportingPdf ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-pdf'"></i>
-                    <span>របាយការណ៍ PDF</span>
+                    <span x-text="isExportingPdf ? 'កំពុងបង្កើត PDF...' : 'ទាញយករបាយការណ៍ PDF'"></span>
                 </button>
-                <button type="button" @click="exitAdminMode()" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>ចាកចេញ Admin</span>
+                <button type="button" @click="openQrModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-2xl text-xs font-black transition-all shadow-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>QR Code ហាង</span>
+                </button>
+                <button type="button" @click="openCategoryModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-2xl text-xs font-bold transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-folder-plus text-emerald-400"></i>
+                    <span>+ បន្ថែម Category</span>
+                </button>
+                <button type="button" @click="openAddProductModal()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-bold transition-all shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>+ បន្ថែមផលិតផល</span>
                 </button>
             </div>
         </div>
 
-        <!-- Live Incoming Order Alert Banner in Admin -->
-        <div x-show="latestOrderAlert" x-cloak
-             x-transition
-             class="bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-teal-500/20 border-2 border-amber-500/50 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
-            <div class="flex items-center space-x-3">
-                <div class="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg flex-shrink-0 shadow">
-                    <i class="fa-solid fa-bell animate-bell"></i>
-                </div>
-                <div class="text-xs">
-                    <div class="font-black text-amber-700 dark:text-amber-300 flex items-center space-x-2">
-                        <span>🔔 មានការកុម្ម៉ង់ថ្មីចូលមក!</span>
-                        <span class="font-mono px-2 py-0.5 rounded-md bg-slate-900 text-emerald-400" x-text="latestOrderAlert?.id"></span>
+        <!-- Admin Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-400">ផលិតផលសរុប</span>
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-boxes-stacked"></i>
                     </div>
-                    <p class="text-slate-700 dark:text-slate-200 mt-0.5">
-                        អតិថិជន៖ <strong x-text="latestOrderAlert?.name"></strong> (<span class="font-mono" x-text="latestOrderAlert?.phone"></span>) • ទឹកប្រាក់៖ <strong class="text-emerald-600 dark:text-emerald-400">₩<span x-text="formatWon(latestOrderAlert?.total || 0)"></span></strong>
-                    </p>
                 </div>
+                <div class="text-2xl font-black text-slate-800 dark:text-white" x-text="products.length"></div>
+                <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">រក្សាទុកស្វ័យប្រវត្តិ</span>
             </div>
-            <div class="flex items-center space-x-2 self-end sm:self-center">
-                <button type="button" @click="openAdminNotifDrawer()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold">
-                    មើលសារទាំងអស់
-                </button>
-                <button type="button" @click="latestOrderAlert = null" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-400">រង់ចាំបញ្ជាក់ប្រាក់</span>
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-black text-amber-600 dark:text-amber-400" x-text="pendingOrdersCount"></div>
+                <span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">កំពុងដឹកជញ្ជូន: <span x-text="shippingOrdersCount"></span></span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-400">អ្នកចុះឈ្មោះសរុប</span>
+                    <div class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400" x-text="users.length"></div>
+                <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">អតិថិជនបានចុះឈ្មោះ</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-400">ប្រាក់បានបញ្ជាក់ទទួល</span>
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-won-sign"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                    ₩<span x-text="formatWon(confirmedRevenue)"></span>
+                </div>
+                <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">បានទទួលប្រាក់ពិតប្រាកដ</span>
             </div>
         </div>
 
-        <!-- KPI Stats Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-200 dark:border-slate-700">
-                <span class="text-xs text-slate-400 font-bold">រង់ចាំបញ្ជាក់ប្រាក់</span>
-                <div class="text-2xl font-black text-amber-600 mt-1" x-text="pendingOrdersCount"></div>
-            </div>
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-200 dark:border-slate-700">
-                <span class="text-xs text-slate-400 font-bold">បានទទួលប្រាក់រួច</span>
-                <div class="text-2xl font-black text-emerald-600 mt-1" x-text="paidOrdersCount"></div>
-            </div>
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-200 dark:border-slate-700">
-                <span class="text-xs text-slate-400 font-bold">ចំណូលបានបញ្ជាក់សរុប</span>
-                <div class="text-2xl font-black text-slate-900 dark:text-white mt-1">₩<span x-text="formatWon(confirmedRevenue)"></span></div>
-            </div>
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-200 dark:border-slate-700">
-                <span class="text-xs text-slate-400 font-bold">ទំនិញក្នុងហាងសរុប</span>
-                <div class="text-2xl font-black text-sky-600 mt-1" x-text="products.length"></div>
-            </div>
-        </div>
-
-        <!-- ==================== ORDERS MANAGEMENT TABLE ==================== -->
-        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 space-y-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center space-x-2">
-                        <i class="fa-solid fa-clipboard-list text-emerald-600"></i>
-                        <span>ការកុម្ម៉ង់ ការដឹកជញ្ជូន & វេរប្រាក់ Woori Bank</span>
+        <!-- Customer Orders, Delivery Management & Receipt Printing -->
+        <div class="mb-10 bg-white dark:bg-slate-900/90 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-building-columns text-sky-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                        ការកុម្ម៉ង់ ការដឹកជញ្ជូន & វេរប្រាក់ Woori Bank (<span class="font-mono text-sky-600 dark:text-sky-400">01020393998</span> - <span class="text-sky-700 dark:text-sky-300" x-text="wooriBankHolder"></span>)
                     </h2>
-                    <p class="text-xs text-slate-500">ទិន្នន័យ Sync ផ្ទាល់តាម <code class="font-mono text-emerald-600">sk_mart_khmer/orders/$orderId</code></p>
                 </div>
-
-                <!-- Order Filter Pills -->
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" @click="adminOrderStatusFilter = 'all'" :class="adminOrderStatusFilter === 'all' ? 'bg-slate-900 dark:bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-xl text-xs font-bold">ទាំងអស់ (<span x-text="orders.length"></span>)</button>
-                    <button type="button" @click="adminOrderStatusFilter = 'pending'" :class="adminOrderStatusFilter === 'pending' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-xl text-xs font-bold">រង់ចាំប្រាក់ (<span x-text="pendingOrdersCount"></span>)</button>
-                    <button type="button" @click="adminOrderStatusFilter = 'paid'" :class="adminOrderStatusFilter === 'paid' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-xl text-xs font-bold">បានប្រាក់ (<span x-text="paidOrdersCount"></span>)</button>
-                    <button type="button" @click="adminOrderStatusFilter = 'shipping'" :class="adminOrderStatusFilter === 'shipping' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-xl text-xs font-bold">កំពុងដឹក (<span x-text="shippingOrdersCount"></span>)</button>
+                <div class="flex items-center space-x-2">
+                    <button type="button" @click="exportSalesReportPDF()" :disabled="isExportingPdf" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center space-x-1.5" title="ទាញយករបាយការណ៍លក់ជាឯកសារ PDF">
+                        <i :class="isExportingPdf ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-pdf'"></i>
+                        <span>ទាញយករបាយការណ៍ PDF</span>
+                    </button>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" x-text="adminFilteredOrders.length + ' / ' + orders.length + ' វិក្កយបត្រ'"></span>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[11px]">
-                            <th class="py-3 px-3">វិក្កយបត្រ & ម៉ោង</th>
-                            <th class="py-3 px-3">អតិថិជន & អាស័យដ្ឋាន</th>
-                            <th class="py-3 px-3">មុខទំនិញដែលកុម្ម៉ង់</th>
-                            <th class="py-3 px-3">ការដឹកជញ្ជូន & Tracking</th>
-                            <th class="py-3 px-3">ទឹកប្រាក់ & វេរប្រាក់</th>
-                            <th class="py-3 px-3 text-right">សកម្មភាព</th>
+            <!-- Quick Status Filter Tabs for Admin Orders -->
+            <div class="flex items-center space-x-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
+                <button type="button" @click="adminOrderStatusFilter = 'all'"
+                        :class="adminOrderStatusFilter === 'all' ? 'bg-slate-900 dark:bg-emerald-600 text-white font-bold shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold'"
+                        class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                    <span>ទាំងអស់</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 dark:bg-white/15" x-text="orders.length"></span>
+                </button>
+
+                <button type="button" @click="adminOrderStatusFilter = 'pending'"
+                        :class="adminOrderStatusFilter === 'pending' ? 'bg-amber-500 text-slate-950 font-black shadow-sm' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 font-semibold border border-amber-200/70 dark:border-amber-800/50'"
+                        class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-clock text-[11px]"></i>
+                    <span>រង់ចាំបញ្ជាក់ប្រាក់</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/10" x-text="pendingOrdersCount"></span>
+                </button>
+
+                <button type="button" @click="adminOrderStatusFilter = 'paid'"
+                        :class="adminOrderStatusFilter === 'paid' ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 font-semibold border border-emerald-200/70 dark:border-emerald-800/50'"
+                        class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-circle-check text-[11px]"></i>
+                    <span>បានទទួលប្រាក់រួច</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/10" x-text="paidOrdersCount"></span>
+                </button>
+
+                <button type="button" @click="adminOrderStatusFilter = 'shipping'"
+                        :class="adminOrderStatusFilter === 'shipping' ? 'bg-sky-600 text-white font-bold shadow-sm' : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 font-semibold border border-sky-200/70 dark:border-sky-800/50'"
+                        class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-truck-fast text-[11px]"></i>
+                    <span>កំពុងដឹកជញ្ជូន</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/10" x-text="shippingOrdersCount"></span>
+                </button>
+
+                <button type="button" @click="adminOrderStatusFilter = 'delivered'"
+                        :class="adminOrderStatusFilter === 'delivered' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 font-semibold border border-indigo-200/70 dark:border-indigo-800/50'"
+                        class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-box-check text-[11px]"></i>
+                    <span>បានដឹកជញ្ជូនរួចរាល់</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/10" x-text="deliveredOrdersCount"></span>
+                </button>
+            </div>
+
+            <div x-show="adminFilteredOrders.length === 0" class="text-center py-8 text-slate-400 text-xs">
+                មិនមានទិន្នន័យការកុម្ម៉ង់នៅក្នុងប្រភេទដែលបានជ្រើសរើសនេះទេ
+            </div>
+
+            <div x-show="adminFilteredOrders.length > 0" class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 dark:bg-slate-950/60 text-slate-500 uppercase">
+                        <tr>
+                            <th class="p-3">លេខវិក្កយបត្រ & ម៉ោង</th>
+                            <th class="p-3">អ្នកទទួល & អាស័យដ្ឋាន</th>
+                            <th class="p-3">មុខទំនិញ</th>
+                            <th class="p-3">ទឹកប្រាក់ & គណនី</th>
+                            <th class="p-3">ស្ថានភាពប្រាក់ & SMS</th>
+                            <th class="p-3">មុខងារដឹកជញ្ជូន</th>
+                            <th class="p-3 text-right">ព្រីន & លុប</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                         <template x-for="ord in adminFilteredOrders" :key="ord.id">
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-900/40 align-top">
-                                <td class="py-3.5 px-3 whitespace-nowrap">
-                                    <div class="flex items-center space-x-1.5">
-                                        <span x-show="!isOrderNotificationRead(ord.id)" class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-                                        <span class="font-mono font-black text-emerald-600 dark:text-emerald-400" x-text="ord.id"></span>
+                            <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 align-top">
+                                <td class="p-3 whitespace-nowrap">
+                                    <span class="font-black text-emerald-600 block" x-text="ord.id"></span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                                        <i class="fa-regular fa-clock mr-0.5"></i>
+                                        <span x-text="ord.date"></span>
+                                    </span>
+                                </td>
+                                <td class="p-3">
+                                    <div class="font-bold text-slate-800 dark:text-slate-200" x-text="ord.name"></div>
+                                    <div class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold" x-text="ord.phone"></div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 max-w-[200px]" x-text="ord.address"></div>
+                                    <div x-show="ord.deliveryNote" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 italic">
+                                        <i class="fa-solid fa-note-sticky mr-0.5"></i> <span x-text="ord.deliveryNote"></span>
                                     </div>
-                                    <span class="text-[10px] text-slate-400 block mt-0.5" x-text="ord.date"></span>
                                 </td>
-                                <td class="py-3.5 px-3 min-w-[180px]">
-                                    <div class="font-bold text-slate-900 dark:text-white" x-text="ord.name"></div>
-                                    <div class="font-mono text-[11px] text-emerald-600 font-bold" x-text="ord.phone"></div>
-                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" x-text="ord.address"></div>
-                                    <div x-show="ord.deliveryNote" class="text-[10px] text-amber-600 mt-0.5" x-text="'ចំណាំ៖ ' + ord.deliveryNote"></div>
-                                </td>
-                                <td class="py-3.5 px-3 min-w-[200px]">
+                                <td class="p-3">
                                     <template x-if="ord.items && ord.items.length > 0">
-                                        <ul class="space-y-1">
+                                        <ul class="space-y-1 max-w-xs">
                                             <template x-for="(it, idx) in ord.items" :key="idx">
-                                                <li class="flex justify-between gap-2 text-[11px] bg-slate-100 dark:bg-slate-900/60 px-2 py-1 rounded-lg">
-                                                    <span class="font-semibold" x-text="it.title"></span>
-                                                    <span class="font-black text-emerald-600 whitespace-nowrap" x-text="'x' + it.quantity"></span>
+                                                <li class="text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+                                                    <span class="truncate" x-text="it.title"></span>
+                                                    <span class="font-bold text-emerald-600 whitespace-nowrap" x-text="'x' + it.quantity"></span>
                                                 </li>
                                             </template>
                                         </ul>
                                     </template>
                                     <template x-if="!ord.items || ord.items.length === 0">
-                                        <span class="text-[11px] text-slate-600 dark:text-slate-300" x-text="ord.itemsSummary || '-'"></span>
+                                        <div class="text-[11px] text-slate-600 dark:text-slate-300 max-w-xs" x-text="ord.itemsSummary || '-'"></div>
                                     </template>
                                 </td>
-                                <td class="py-3.5 px-3 min-w-[175px] space-y-1.5">
-                                    <div class="text-[10px] font-bold text-slate-500" x-text="getDeliveryMethodLabel(ord.deliveryMethod)"></div>
-                                    <select :value="ord.deliveryStatus || 'preparing'" @change="updateDeliveryStatus(ord.id, $event.target.value)"
-                                            class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold">
-                                        <option value="preparing">📦 កំពុងរៀបចំឥវ៉ាន់</option>
-                                        <option value="shipping">🚚 កំពុងដឹកជញ្ជូន</option>
-                                        <option value="delivered">✅ ដល់ដៃអតិថិជន</option>
-                                    </select>
-                                    <input type="text" :value="ord.trackingNumber || ''" @change="updateTrackingNumber(ord.id, $event.target.value)"
-                                           placeholder="លេខកូដ Tracking..."
-                                           class="w-full px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-mono">
+                                <td class="p-3 whitespace-nowrap">
+                                    <div class="font-black text-sm text-slate-900 dark:text-white">₩<span x-text="formatWon(ord.total)"></span></div>
+                                    <span class="inline-block px-2 py-0.5 rounded-md font-bold text-[10px] bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 mt-1">Woori Bank</span>
+                                    <div class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300" x-text="ord.bankAccount || '01020393998'"></div>
+                                    <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400" x-text="ord.bankHolder || wooriBankHolder"></div>
                                 </td>
-                                <td class="py-3.5 px-3 whitespace-nowrap space-y-1.5">
-                                    <div class="text-sm font-black text-slate-900 dark:text-white">₩<span x-text="formatWon(ord.total)"></span></div>
-                                    <div class="text-[10px] text-slate-400" x-text="'ដឹកជញ្ជូន: ' + ((ord.shippingFee ?? 0) === 0 ? 'Free (₩0)' : '₩' + formatWon(ord.shippingFee))"></div>
-                                    <template x-if="ord.paymentStatus === 'paid'">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">
-                                            <i class="fa-solid fa-circle-check mr-1"></i> បានទទួលប្រាក់រួច
+                                <td class="p-3 space-y-2 whitespace-nowrap">
+                                    <div>
+                                        <span x-show="ord.paymentStatus === 'paid'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                            <i class="fa-solid fa-circle-check"></i> បានទទួលប្រាក់រួចរាល់
                                         </span>
-                                    </template>
-                                    <template x-if="ord.paymentStatus !== 'paid'">
-                                        <button type="button" @click="confirmPaymentReceived(ord.id)"
-                                                class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[10px] shadow-sm flex items-center space-x-1">
-                                            <i class="fa-solid fa-check"></i>
-                                            <span>បញ្ជាក់ទទួលប្រាក់</span>
+                                        <span x-show="ord.paymentStatus !== 'paid'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                                            <i class="fa-solid fa-clock"></i> រង់ចាំបញ្ជាក់ប្រាក់
+                                        </span>
+                                    </div>
+                                    <button type="button" x-show="ord.paymentStatus !== 'paid'"
+                                            @click.stop="confirmPaymentReceived(ord.id)"
+                                            class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shadow-sm transition-all flex items-center space-x-1">
+                                        <i class="fa-solid fa-check-double"></i>
+                                        <span>បញ្ជាក់ទទួលបានប្រាក់ពីអតិថិជន</span>
+                                    </button>
+                                    <div class="space-y-1">
+                                        <div x-show="ord.paymentConfirmedAt" class="text-[10px] text-slate-400" x-text="'បានបញ្ជាក់: ' + ord.paymentConfirmedAt"></div>
+                                        <button type="button" @click.stop="openSmsDispatchModal(ord)"
+                                                class="px-2.5 py-1 rounded-xl bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white border border-sky-200 dark:border-sky-800 text-[10px] font-bold transition-colors inline-flex items-center space-x-1"
+                                                title="បើកផ្ទាំងផ្ញើសារ SMS ឬចម្លងសារទៅកាន់លេខទូរស័ព្ទអតិថិជន">
+                                            <i class="fa-solid fa-comment-sms"></i>
+                                            <span>បើកផ្ទាំងផ្ញើសារ SMS</span>
                                         </button>
-                                    </template>
+                                    </div>
                                 </td>
-                                <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center space-x-1.5">
-                                        <button type="button" @click="openSmsDispatchModal(ord)" class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-600 text-sky-600 dark:text-sky-300 hover:text-white transition-colors" title="ផ្ញើ SMS">
-                                            <i class="fa-solid fa-comment-sms text-xs"></i>
+                                <!-- Delivery Management Controls -->
+                                <td class="p-3 space-y-2 min-w-[180px]">
+                                    <div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                                        <i class="fa-solid fa-box mr-1"></i>
+                                        <span x-text="getDeliveryMethodLabel(ord.deliveryMethod)"></span>
+                                    </div>
+                                    <select :value="ord.deliveryStatus || 'preparing'"
+                                            @change="updateDeliveryStatus(ord.id, $event.target.value)"
+                                            :class="{
+                                                'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-700': (ord.deliveryStatus || 'preparing') === 'preparing',
+                                                'bg-sky-50 text-sky-800 border-sky-300 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-700': ord.deliveryStatus === 'shipping',
+                                                'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-700': ord.deliveryStatus === 'delivered'
+                                            }"
+                                            class="w-full px-2.5 py-1.5 rounded-xl border text-[11px] font-bold focus:outline-none">
+                                        <option value="preparing">📦 រង់ចាំរៀបចំឥវ៉ាន់</option>
+                                        <option value="shipping">🚚 កំពុងដឹកជញ្ជូន</option>
+                                        <option value="delivered">✅ បានដឹកជញ្ជូនជោគជ័យ</option>
+                                    </select>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="text"
+                                               :value="ord.trackingNumber || ''"
+                                               @change="updateTrackingNumber(ord.id, $event.target.value)"
+                                               placeholder="លេខកូដតាមដានឥវ៉ាន់..."
+                                               class="w-full px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-mono focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                                    </div>
+                                </td>
+                                <!-- Print Receipt & Delete Individual Order Row Actions -->
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end space-x-1.5">
+                                        <button type="button" @click.stop="openReceiptPreview(ord)"
+                                                class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-emerald-600 text-white text-[11px] font-bold shadow-sm transition-colors inline-flex items-center space-x-1.5"
+                                                title="ព្រីនវិក្កយបត្រ">
+                                            <i class="fa-solid fa-print text-amber-400"></i>
+                                            <span>ព្រីនវិក្កយបត្រ</span>
                                         </button>
-                                        <button type="button" @click="openReceiptPreview(ord)" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-300 hover:text-white transition-colors" title="Preview & ព្រីនវិក្កយបត្រ">
-                                            <i class="fa-solid fa-print text-xs"></i>
-                                        </button>
-                                        <button type="button" @click="requestDeleteOrder(ord)" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-600 text-rose-600 dark:text-rose-300 hover:text-white transition-colors" title="លុប Order">
+                                        <button type="button" @click.stop="requestDeleteOrder(ord)"
+                                                class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-600 text-rose-600 dark:text-rose-400 hover:text-white border border-rose-200 dark:border-rose-800/60 transition-colors shadow-sm"
+                                                title="លុបការកុម្ម៉ង់នេះ (ម្តងមួយជួរ)">
                                             <i class="fa-solid fa-trash-can text-xs"></i>
                                         </button>
                                     </div>
@@ -558,56 +795,166 @@
                         </template>
                     </tbody>
                 </table>
-
-                <div x-show="adminFilteredOrders.length === 0" class="text-center py-10 text-slate-400 text-xs">
-                    មិនទាន់មានការកុម្ម៉ង់ក្នុងផ្នែកនេះទេ
-                </div>
             </div>
         </div>
 
-        <!-- ==================== PRODUCTS & CATEGORIES MANAGEMENT ==================== -->
-        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 space-y-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 class="text-lg font-black text-slate-900 dark:text-white">គ្រប់គ្រងមុខទំនិញ & ស្តុក</h2>
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" x-model="adminSearch" placeholder="ស្វែងរកទំនិញ..." class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
-                    <button type="button" @click="openCategoryModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold">+ ប្រភេទទំនិញ</button>
-                    <button type="button" @click="openAddProductModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">+ បន្ថែមទំនិញថ្មី</button>
+        <!-- Registered Customers Table -->
+        <div class="mb-10 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-users text-indigo-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                        តារាងអតិថិជនដែលបានចុះឈ្មោះចូល
+                    </h2>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300" x-text="'ចំនួនសរុប: ' + users.length + ' នាក់'"></span>
+            </div>
+
+            <div x-show="users.length === 0" class="text-center py-8 text-slate-400 text-xs">
+                មិនទាន់មានអតិថិជនចុះឈ្មោះគណនីនៅឡើយទេ
+            </div>
+
+            <div x-show="users.length > 0" class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 uppercase">
+                        <tr>
+                            <th class="p-3">#</th>
+                            <th class="p-3">អតិថិជន (Profile & ឈ្មោះ)</th>
+                            <th class="p-3">លេខទូរស័ព្ទ</th>
+                            <th class="p-3">អាស័យដ្ឋានដឹកជញ្ជូន</th>
+                            <th class="p-3">កាលបរិច្ឆេទចុះឈ្មោះ</th>
+                            <th class="p-3 text-right">ចំនួនកុម្ម៉ង់</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <template x-for="(u, idx) in users" :key="u.id">
+                            <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-400" x-text="idx + 1"></td>
+                                <td class="p-3">
+                                    <div class="flex items-center space-x-2.5">
+                                        <template x-if="u.avatar">
+                                            <img :src="u.avatar" :alt="u.name" class="w-8 h-8 rounded-full object-cover border border-emerald-300">
+                                        </template>
+                                        <template x-if="!u.avatar">
+                                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black" x-text="(u.name || 'U').charAt(0).toUpperCase()"></div>
+                                        </template>
+                                        <span class="font-bold text-slate-800 dark:text-slate-200" x-text="u.name"></span>
+                                    </div>
+                                </td>
+                                <td class="p-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400" x-text="u.phone"></td>
+                                <td class="p-3 text-slate-600 dark:text-slate-300" x-text="u.address"></td>
+                                <td class="p-3 text-slate-500 text-[11px]" x-text="u.createdAt || 'បានរក្សាទុកក្នុងប្រព័ន្ធ'"></td>
+                                <td class="p-3 text-right">
+                                    <span class="px-2.5 py-1 rounded-full font-bold text-[11px] bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200" x-text="getUserOrderCount(u) + ' ដង'"></span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Category Management -->
+        <div class="mb-10 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">គ្រប់គ្រងប្រភេទទំនិញ (Categories)</h2>
+                </div>
+                <button type="button" @click="openCategoryModal()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 flex items-center space-x-1">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span>បន្ថែមថ្មី</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                <template x-for="cat in categories.filter(c => c !== 'All')" :key="cat">
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/60">
+                        <div class="min-w-0 pr-2">
+                            <span x-text="cat" class="block font-bold text-xs sm:text-sm truncate text-slate-800 dark:text-slate-200"></span>
+                            <span class="text-[10px] text-slate-400" x-text="getCategoryCount(cat) + ' ផលិតផល'"></span>
+                        </div>
+                        <button type="button" @click="deleteCategory(cat)" class="p-1.5 text-slate-400 hover:text-rose-500 transition-colors" title="លុបប្រភេទ">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">បញ្ជីផលិតផលទាំងអស់</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" x-model="adminSearch" placeholder="ស្វែងរកតាមឈ្មោះ..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                    </div>
+
+                    <select x-model="adminCategoryFilter" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <template x-for="cat in categories" :key="cat">
+                            <option :value="cat" x-text="cat === 'All' ? 'គ្រប់ប្រភេទ' : cat"></option>
+                        </template>
+                    </select>
                 </div>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[11px]">
-                            <th class="py-3 px-3">ផលិតផល</th>
-                            <th class="py-3 px-3">ប្រភេទ</th>
-                            <th class="py-3 px-3">តម្លៃ</th>
-                            <th class="py-3 px-3">ស្ថានភាពស្តុក</th>
-                            <th class="py-3 px-3 text-right">គ្រប់គ្រង</th>
+                <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 font-bold uppercase">
+                        <tr>
+                            <th class="p-4">រូបភាព & ឈ្មោះផលិតផល</th>
+                            <th class="p-4">ប្រភេទទំនិញ</th>
+                            <th class="p-4">តម្លៃ (₩)</th>
+                            <th class="p-4">ស្តុក (Stock)</th>
+                            <th class="p-4">Badge</th>
+                            <th class="p-4 text-right">សកម្មភាព</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
                         <template x-for="prod in adminFilteredProducts" :key="prod.id">
-                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
-                                <td class="py-3 px-3">
+                            <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
+                                <td class="p-4">
                                     <div class="flex items-center space-x-3">
-                                        <img :src="prod.image" class="w-11 h-11 rounded-xl object-cover" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
-                                        <span class="font-bold text-slate-900 dark:text-white" x-text="prod.title"></span>
+                                        <img :src="prod.image" :alt="prod.title" class="w-12 h-12 rounded-xl object-cover bg-slate-100 dark:bg-slate-900 flex-shrink-0" @error="$event.target.src='https://placehold.co/100x100/e2e8f0/475569?text=Sk-Mart'">
+                                        <div>
+                                            <div class="font-bold text-slate-800 dark:text-slate-200" x-text="prod.title"></div>
+                                            <div class="text-[11px] text-slate-400 line-clamp-1 max-w-xs" x-text="prod.description"></div>
+                                        </div>
                                     </div>
                                 </td>
-                                <td class="py-3 px-3" x-text="prod.category"></td>
-                                <td class="py-3 px-3 font-black text-emerald-600">₩<span x-text="formatWon(prod.price)"></span></td>
-                                <td class="py-3 px-3">
-                                    <select :value="prod.stockStatus || 'in_stock'" @change="updateProductStock(prod.id, $event.target.value)"
-                                            class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                                <td class="p-4">
+                                    <span class="bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-lg text-xs font-semibold" x-text="prod.category"></span>
+                                </td>
+                                <td class="p-4 font-bold text-slate-900 dark:text-white">
+                                    ₩<span x-text="formatWon(prod.price)"></span>
+                                    <span x-show="prod.oldPrice" class="block text-[10px] text-slate-400 line-through">₩<span x-text="formatWon(prod.oldPrice)"></span></span>
+                                </td>
+                                <td class="p-4 whitespace-nowrap">
+                                    <select :value="prod.stockStatus || 'in_stock'"
+                                            @change="updateProductStock(prod.id, $event.target.value)"
+                                            :class="{
+                                                'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800': (prod.stockStatus || 'in_stock') === 'in_stock',
+                                                'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-700': prod.stockStatus === 'low_stock',
+                                                'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800': prod.stockStatus === 'out_of_stock'
+                                            }"
+                                            class="px-2.5 py-1 rounded-xl border text-[11px] font-bold focus:outline-none">
                                         <option value="in_stock">✅ មានក្នុងស្តុក</option>
                                         <option value="low_stock">🔥 នៅសល់តិច</option>
                                         <option value="out_of_stock">🚫 អស់ពីស្តុក</option>
                                     </select>
                                 </td>
-                                <td class="py-3 px-3 text-right">
-                                    <div class="inline-flex space-x-1.5">
+                                <td class="p-4">
+                                    <span x-show="prod.badge" x-text="prod.badge" class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-md text-[10px]"></span>
+                                    <span x-show="!prod.badge" class="text-slate-400 text-[10px]">-</span>
+                                </td>
+                                <td class="p-4 text-right">
+                                    <div class="flex items-center justify-end space-x-2">
                                         <button type="button" @click="editProduct(prod)" class="p-2 bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 hover:text-white text-slate-600 dark:text-slate-200 rounded-xl transition-colors" title="កែប្រែ">
                                             <i class="fa-solid fa-pen-to-square text-xs"></i>
                                         </button>
@@ -626,102 +973,19 @@
                 </div>
             </div>
         </div>
-    </main>
-
-    <!-- ==================== ADMIN NOTIFICATION BELL DRAWER (កណ្តឹងសារចូល) ==================== -->
-    <div x-show="adminNotifDrawerOpen && isAdminAuthenticated" x-cloak class="relative z-50 no-print">
-        <div @click="adminNotifDrawerOpen = false" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm"></div>
-        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div class="w-screen max-w-md bg-white dark:bg-slate-900 shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800">
-                <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-900 text-white">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                            <i class="fa-solid fa-bell"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-black">សារជូនដំណឹងការកុម្ម៉ង់ចូលថ្មី</h2>
-                            <p class="text-[11px] text-slate-400">សារមិនទាន់អាន៖ <strong class="text-amber-400" x-text="unreadAdminNotificationsCount"></strong></p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button type="button" x-show="unreadAdminNotificationsCount > 0" @click="markAllAdminNotificationsRead()"
-                                class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">
-                            អានទាំងអស់
-                        </button>
-                        <button type="button" @click="adminNotifDrawerOpen = false" class="text-slate-400 hover:text-white p-1.5 rounded-xl">
-                            <i class="fa-solid fa-xmark text-lg"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex-1 overflow-y-auto p-4 space-y-3">
-                    <template x-for="ord in orders" :key="ord.id">
-                        <div @click="markOrderNotificationRead(ord.id)"
-                             :class="!isOrderNotificationRead(ord.id) ? 'bg-amber-50/90 dark:bg-amber-950/25 border-amber-400/70' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/70'"
-                             class="p-4 rounded-2xl border transition-all cursor-pointer space-y-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center space-x-2">
-                                    <span x-show="!isOrderNotificationRead(ord.id)" class="w-2.5 h-2.5 rounded-full bg-rose-500 flex-shrink-0"></span>
-                                    <span class="font-mono font-black text-xs text-emerald-600 dark:text-emerald-400" x-text="ord.id"></span>
-                                    <span x-show="!isOrderNotificationRead(ord.id)" class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black">ថ្មី</span>
-                                </div>
-                                <span class="text-[10px] text-slate-400" x-text="ord.date"></span>
-                            </div>
-
-                            <div class="text-xs space-y-0.5">
-                                <div class="font-bold text-slate-900 dark:text-white" x-text="ord.name + ' (' + ord.phone + ')'"></div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2" x-text="ord.itemsSummary"></div>
-                            </div>
-
-                            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
-                                <span class="text-sm font-black text-slate-900 dark:text-white">₩<span x-text="formatWon(ord.total)"></span></span>
-                                <div class="flex items-center space-x-1.5">
-                                    <template x-if="ord.paymentStatus !== 'paid'">
-                                        <button type="button" @click.stop="confirmPaymentReceived(ord.id); markOrderNotificationRead(ord.id);"
-                                                class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black">
-                                            បញ្ជាក់ទទួលប្រាក់
-                                        </button>
-                                    </template>
-                                    <template x-if="ord.paymentStatus === 'paid'">
-                                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">
-                                            ✓ បានប្រាក់រួច
-                                        </span>
-                                    </template>
-                                    <button type="button" @click.stop="openReceiptPreview(ord); markOrderNotificationRead(ord.id);"
-                                            class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold">
-                                        វិក្កយបត្រ
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <div x-show="orders.length === 0" class="text-center py-16 text-slate-400 text-xs">
-                        មិនទាន់មានសារកុម្ម៉ង់ចូលនៅឡើយទេ
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- ==================== MODAL: ADMIN ACCESS (FIREBASE AUTH ONLY - NO DEMO) ==================== -->
+    <!-- ==================== MODAL: ADMIN ACCESS ==================== -->
     <div x-show="adminPinModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="adminPinModalOpen = false" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 text-center">
-            <button type="button" @click="adminPinModalOpen = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
             <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl mx-auto mb-3">
                 <i class="fa-solid fa-user-shield"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 dark:text-white">ចូលប្រព័ន្ធគ្រប់គ្រងហាង</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">ចូលតាម Firebase Admin Email/Password</p>
 
-            <div x-show="adminAuthError" x-cloak class="mb-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-bold text-left flex items-center space-x-2">
-                <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
-                <span x-text="adminAuthError"></span>
-            </div>
-
+            <!-- Firebase Email/Password Admin Login Form -->
             <form @submit.prevent="loginAdminWithFirebase()" class="space-y-2.5 text-left">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Admin Email (Firebase Auth)</label>
@@ -753,6 +1017,7 @@
                 </button>
             </div>
 
+            <!-- Live Sync Status Banner -->
             <div :class="firebaseConnected ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' : 'bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'"
                  class="p-3.5 rounded-2xl border mb-4 flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center space-x-2.5">
@@ -769,10 +1034,13 @@
 
             <form @submit.prevent="saveAndConnectFirebase()" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Firebase Realtime Database URL *</label>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                        Firebase Realtime Database URL *
+                    </label>
                     <input type="url" required x-model="firebaseForm.databaseURL"
                            placeholder="https://your-project-default-rtdb.firebaseio.com"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <span class="text-[10px] text-slate-400 block mt-1">ឧទាហរណ៍៖ https://sk-mart-khmer-default-rtdb.firebaseio.com</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -786,6 +1054,13 @@
                         <input type="text" x-model="firebaseForm.projectId" placeholder="sk-mart-khmer"
                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 text-[11px] text-sky-800 dark:text-sky-200 space-y-1">
+                    <div class="font-bold"><i class="fa-solid fa-qrcode mr-1"></i> ភ្ជាប់ដោយស្វ័យប្រវត្តិតាម QR Code៖</div>
+                    <p class="opacity-90 leading-relaxed">
+                        នៅពេលអ្នកភ្ជាប់ Firebase រួចរាល់ តំណភ្ជាប់ <strong>QR Code កុម្ម៉ង់ទំនិញ</strong> នឹងភ្ជាប់កូដ Firebase ដោយស្វ័យប្រវត្តិ ដើម្បីឱ្យទូរស័ព្ទអតិថិជន Sync ទិន្នន័យជាមួយម៉ាស៊ីន Admin ភ្លាមៗ!
+                    </p>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
@@ -851,9 +1126,11 @@
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ពាក្យសម្ងាត់ (Password) *</label>
                     <input type="password" required x-model="loginForm.password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 </div>
+
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 transition-all">
                     ចូលគណនី (Login)
                 </button>
+
                 <div class="text-center pt-1">
                     <button type="button" @click="openForgotPassword()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
                         ភ្លេចពាក្យសម្ងាត់? (Reset Password តាមលេខទូរស័ព្ទ)
@@ -879,6 +1156,7 @@
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">បង្កើតពាក្យសម្ងាត់ (Password) *</label>
                     <input type="password" required minlength="4" x-model="signupForm.password" placeholder="យ៉ាងតិច 4 ខ្ទង់" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 </div>
+
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 transition-all">
                     បង្កើតគណនី & ចូលទិញទំនិញ
                 </button>
@@ -888,6 +1166,7 @@
             <div x-show="authMode === 'reset'" x-cloak class="space-y-4">
                 <div x-show="resetNotice" class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold leading-relaxed" x-text="resetNotice"></div>
 
+                <!-- ជំហានទី ១: បញ្ចូលលេខទូរស័ព្ទ -->
                 <form x-show="resetStep === 'phone'" @submit.prevent="sendResetPhoneCode()" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">លេខទូរស័ព្ទដែលបានចុះឈ្មោះ *</label>
@@ -898,16 +1177,26 @@
                     </button>
                 </form>
 
+                <!-- ជំហានទី ២: ផ្ទៀងផ្ទាត់លេខកូដ ៦ ខ្ទង់ -->
                 <form x-show="resetStep === 'verify'" @submit.prevent="verifyResetPhoneCode()" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">បញ្ចូលលេខកូដបញ្ជាក់ ៦ ខ្ទង់ *</label>
                         <input type="text" maxlength="6" required x-model="resetForm.code" placeholder="123456" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-sm font-mono font-black tracking-widest text-center focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <button type="button" @click="sendResetPhoneCode()" class="font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                            ផ្ញើលេខកូដម្តងទៀត
+                        </button>
+                        <a :href="buildSmsHref(resetForm.phone, 'លេខកូដបញ្ជាក់ Reset Password Sk-ម៉ាតខ្មែរ: ' + resetForm.generatedCode)" target="_top" class="font-bold text-slate-600 dark:text-slate-300 hover:underline">
+                            <i class="fa-solid fa-comment-sms mr-1"></i>បើក SMS
+                        </a>
                     </div>
                     <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg">
                         បញ្ជាក់លេខកូដ
                     </button>
                 </form>
 
+                <!-- ជំហានទី ៣: កំណត់ Password ថ្មី -->
                 <form x-show="resetStep === 'newpass'" @submit.prevent="completePasswordReset()" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ពាក្យសម្ងាត់ថ្មី *</label>
@@ -1058,7 +1347,7 @@
     </div>
 
     <!-- ==================== MODAL: ADD/EDIT PRODUCT ==================== -->
-    <div x-show="productModalOpen && isAdminAuthenticated" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+    <div x-show="productModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="productModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6" x-text="isEditing ? 'កែប្រែព័ត៌មានផលិតផល' : 'បន្ថែមផលិតផលថ្មី'"></h3>
@@ -1123,7 +1412,7 @@
     </div>
 
     <!-- ==================== MODAL: ADD CATEGORY ==================== -->
-    <div x-show="categoryModalOpen && isAdminAuthenticated" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+    <div x-show="categoryModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="categoryModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-700">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">បន្ថែម Category ថ្មី</h3>
@@ -1140,7 +1429,7 @@
         </div>
     </div>
 
-    <!-- ==================== CART DRAWER (WITH 50,000₩ FREE SHIPPING LOGIC) ==================== -->
+    <!-- ==================== CART DRAWER ==================== -->
     <div x-show="cartOpen" x-cloak class="relative z-50 no-print">
         <div x-show="cartOpen" @click="cartOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -1152,34 +1441,10 @@
                     </div>
                     <button type="button" @click="cartOpen = false" class="text-slate-400 p-2 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
-
-                <!-- Free Shipping Progress Banner inside Cart -->
-                <div x-show="cart.length > 0" class="px-6 py-3.5 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 space-y-2">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <template x-if="shippingFee === 0">
-                            <span class="text-emerald-600 dark:text-emerald-400 flex items-center space-x-1.5">
-                                <i class="fa-solid fa-truck-fast"></i>
-                                <span>🎉 ទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃ (Free ដឹកជញ្ជូន)!</span>
-                            </span>
-                        </template>
-                        <template x-if="shippingFee > 0">
-                            <span class="text-amber-600 dark:text-amber-400">
-                                ទិញថែម <strong class="underline">₩<span x-text="formatWon(remainingForFreeShipping)"></span></strong> ទៀតដើម្បីបាន <strong>Free ដឹកជញ្ជូន</strong>
-                            </span>
-                        </template>
-                        <span class="text-[10px] font-mono text-slate-400" x-text="Math.min(100, Math.round((cartSubtotal / 50000) * 100)) + '%'"></span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-300"
-                             :class="shippingFee === 0 ? 'bg-emerald-500' : 'bg-amber-500'"
-                             :style="'width: ' + Math.min(100, Math.round((cartSubtotal / 50000) * 100)) + '%'"></div>
-                    </div>
-                </div>
-
                 <div class="flex-1 overflow-y-auto p-6 space-y-4">
                     <template x-for="item in cart" :key="item.id">
                         <div class="flex items-center space-x-4 bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50">
-                            <img :src="item.image" :alt="item.title" class="w-16 h-16 object-cover rounded-xl" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
+                            <img :src="item.image" :alt="item.title" class="w-16 h-16 object-cover rounded-xl">
                             <div class="flex-1 min-w-0">
                                 <h4 x-text="item.title" class="text-xs sm:text-sm font-bold truncate"></h4>
                                 <div class="text-xs text-emerald-600 font-bold mt-0.5">₩<span x-text="formatWon(item.price)"></span></div>
@@ -1194,43 +1459,16 @@
                     </template>
                     <div x-show="cart.length === 0" class="text-center py-16 text-slate-400 text-sm">កន្ត្រកទំនិញរបស់អ្នកទទេស្អាត</div>
                 </div>
-
-                <!-- Cart Summary Breakdown -->
-                <div x-show="cart.length > 0" class="p-6 border-t border-slate-200 dark:border-slate-700 space-y-3 bg-slate-50/70 dark:bg-slate-900/40">
+                <div x-show="cart.length > 0" class="p-6 border-t border-slate-200 dark:border-slate-700 space-y-4">
                     <div class="flex space-x-2">
-                        <input type="text" x-model="couponCode" placeholder="លេខកូដបញ្ចុះតម្លៃ (KHMER10)" class="flex-1 px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                        <input type="text" x-model="couponCode" placeholder="លេខកូដបញ្ចុះតម្លៃ (KHMER10)" class="flex-1 px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-800">
                         <button type="button" @click="applyCoupon()" class="px-3 py-2 bg-slate-800 text-white rounded-xl text-xs font-semibold">ប្រើ</button>
                     </div>
-
-                    <div class="space-y-1.5 text-xs pt-1">
-                        <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                            <span>តម្លៃទំនិញសរុប (Subtotal)</span>
-                            <span class="font-bold text-slate-800 dark:text-slate-200">₩<span x-text="formatWon(cartSubtotal)"></span></span>
-                        </div>
-                        <div x-show="discountAmount > 0" class="flex justify-between text-rose-500 font-bold">
-                            <span>បញ្ចុះតម្លៃ (10%)</span>
-                            <span>-₩<span x-text="formatWon(discountAmount)"></span></span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-500 dark:text-slate-400">ថ្លៃដឹកជញ្ជូន (Shipping)</span>
-                            <template x-if="shippingFee === 0">
-                                <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-black text-[11px]">
-                                    Free ដឹកជញ្ជូន (₩0)
-                                </span>
-                            </template>
-                            <template x-if="shippingFee > 0">
-                                <span class="font-bold text-amber-600 dark:text-amber-400">+₩<span x-text="formatWon(shippingFee)"></span></span>
-                            </template>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between text-base font-black pt-2.5 border-t border-slate-200 dark:border-slate-700">
+                    <div class="flex justify-between text-base font-black pt-2 border-t border-slate-200 dark:border-slate-700">
                         <span>តម្លៃសរុបចុងក្រោយ</span>
                         <span class="text-emerald-600">₩<span x-text="formatWon(finalTotal)"></span></span>
                     </div>
-                    <button type="button" @click="proceedToCheckout()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all">
-                        បន្តទៅវេរប្រាក់ Woori Bank
-                    </button>
+                    <button type="button" @click="proceedToCheckout()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-2xl shadow-lg">បន្តទៅវេរប្រាក់ Woori Bank</button>
                 </div>
             </div>
         </div>
@@ -1276,33 +1514,12 @@
                     </div>
                 </div>
 
-                <!-- Order Summary Box in Checkout -->
-                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">តម្លៃទំនិញ៖</span>
-                        <span class="font-bold">₩<span x-text="formatWon(cartSubtotal)"></span></span>
-                    </div>
-                    <div x-show="discountAmount > 0" class="flex justify-between text-rose-500 font-bold">
-                        <span>បញ្ចុះតម្លៃ៖</span>
-                        <span>-₩<span x-text="formatWon(discountAmount)"></span></span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">ថ្លៃដឹកជញ្ជូន៖</span>
-                        <span :class="shippingFee === 0 ? 'text-emerald-600 font-black' : 'text-amber-600 font-bold'"
-                              x-text="shippingFee === 0 ? 'Free ដឹកជញ្ជូន (₩0)' : '+₩' + formatWon(shippingFee)"></span>
-                    </div>
-                    <div class="flex justify-between text-sm font-black pt-1.5 border-t border-slate-200 dark:border-slate-700">
-                        <span>ទឹកប្រាក់ត្រូវវេរសរុប៖</span>
-                        <span class="text-emerald-600">₩<span x-text="formatWon(finalTotal)"></span></span>
-                    </div>
-                </div>
-
                 <div class="rounded-3xl bg-gradient-to-br from-sky-700 via-blue-800 to-indigo-950 text-white p-5 shadow-xl space-y-3">
                     <div class="text-xs font-black uppercase">WOORI BANK • 우리은행</div>
                     <div class="bg-black/25 rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[10px] text-sky-200/80 block">លេខគណនី</span>
-                            <span class="text-xl font-black font-mono" x-text="wooriBankAccount"></span>
+                            <span class="text-xl font-black font-mono">01020393998</span>
                         </div>
                         <button type="button" @click="copyWooriAccount()" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px]">ចម្លងលេខកុង</button>
                     </div>
@@ -1332,14 +1549,14 @@
         </div>
     </div>
 
-    <!-- ==================== ADMIN PRINTABLE RECEIPT PREVIEW MODAL ==================== -->
+    <!-- ==================== ADMIN PRINTABLE RECEIPT MODAL ==================== -->
     <div x-show="receiptModalOpen && selectedReceiptOrder" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div @click="receiptModalOpen = false" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm no-print"></div>
         <div class="relative bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-800 max-h-[94vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800 no-print">
                 <h3 class="text-base font-black flex items-center space-x-2">
                     <i class="fa-solid fa-receipt text-emerald-600"></i>
-                    <span>Preview & ព្រីនវិក្កយបត្រ (Receipt)</span>
+                    <span>មើល & ព្រីនវិក្កយបត្រ (Receipt)</span>
                 </h3>
                 <button type="button" @click="receiptModalOpen = false" class="text-slate-400 p-1.5 rounded-xl">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -1389,12 +1606,6 @@
                         </template>
                     </tbody>
                 </table>
-                <div class="space-y-1 border-t border-dashed border-slate-300 pt-2 text-[11px]">
-                    <div class="flex justify-between">
-                        <span>ថ្លៃដឹកជញ្ជូន:</span>
-                        <span x-text="(selectedReceiptOrder?.shippingFee ?? 0) === 0 ? 'Free (₩0)' : '₩' + formatWon(selectedReceiptOrder?.shippingFee)"></span>
-                    </div>
-                </div>
                 <div class="flex justify-between text-sm font-black border-t-2 border-slate-800 pt-2">
                     <span>ទឹកប្រាក់សរុប:</span>
                     <span>₩<span x-text="formatWon(selectedReceiptOrder?.total || 0)"></span></span>
@@ -1496,14 +1707,14 @@
             <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <button type="button" @click="activeProductModal = null" class="absolute top-4 right-4 text-slate-400 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-                    <img :src="activeProductModal.image" :alt="activeProductModal.title" class="w-full h-64 object-cover rounded-2xl" onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Sk-Mart'">
+                    <img :src="activeProductModal.image" :alt="activeProductModal.title" class="w-full h-64 object-cover rounded-2xl">
                     <div>
                         <span x-text="activeProductModal.category" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md"></span>
                         <h2 x-text="activeProductModal.title" class="text-xl font-bold mt-2 mb-2"></h2>
                         <p x-text="activeProductModal.description" class="text-xs sm:text-sm mb-6 leading-relaxed"></p>
                         <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700">
                             <span class="text-2xl font-black">₩<span x-text="formatWon(activeProductModal.price)"></span></span>
-                            <button type="button" :disabled="activeProductModal.stockStatus === 'out_of_stock'" @click="addToCart(activeProductModal); activeProductModal = null" class="px-5 py-2.5 bg-emerald-600 disabled:bg-slate-400 text-white font-bold rounded-2xl text-xs sm:text-sm">បន្ថែមទៅកន្ត្រក</button>
+                            <button type="button" @click="addToCart(activeProductModal); activeProductModal = null" class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-2xl text-xs sm:text-sm">បន្ថែមទៅកន្ត្រក</button>
                         </div>
                     </div>
                 </div>
@@ -1525,7 +1736,7 @@
             <div class="flex-1 overflow-y-auto py-4 space-y-3">
                 <template x-for="id in wishlist" :key="id">
                     <div x-data="{ prod: getProductById(id) }" x-show="prod" class="flex items-center space-x-3 p-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
-                        <img :src="prod?.image" class="w-12 h-12 object-cover rounded-lg" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
+                        <img :src="prod?.image" class="w-12 h-12 object-cover rounded-lg">
                         <div class="flex-1 min-w-0">
                             <h5 x-text="prod?.title" class="text-xs font-bold truncate"></h5>
                             <span class="text-xs text-emerald-600 font-bold">₩<span x-text="formatWon(prod?.price || 0)"></span></span>
@@ -1533,9 +1744,6 @@
                         <button type="button" @click="addToCart(prod)" class="p-2 bg-emerald-600 text-white rounded-lg text-xs"><i class="fa-solid fa-cart-plus"></i></button>
                     </div>
                 </template>
-                <div x-show="wishlist.length === 0" class="text-center py-8 text-xs text-slate-400">
-                    មិនទាន់មានទំនិញក្នុងបញ្ជីប្រាថ្នាទេ
-                </div>
             </div>
         </div>
     </div>
@@ -1635,6 +1843,59 @@
             }
         ];
 
+        const SAMPLE_ORDERS = [
+            {
+                id: 'SKM-849201',
+                userId: 101,
+                name: 'សុខ វិសាល (Sok Visal)',
+                phone: '010-5588-9922',
+                address: '경기도 포천시 소흘읍 송우리 123-45',
+                deliveryMethod: 'courier',
+                deliveryNote: 'សូមដាក់មុខបន្ទប់លេខ 302',
+                deliveryStatus: 'shipping',
+                trackingNumber: 'CJ-6849201948',
+                bankName: 'Woori Bank',
+                bankAccount: '01020393998',
+                bankHolder: '김민지 ( 쫌너뜨러찌아 )',
+                items: [
+                    { id: 1, title: 'សាច់ជ្រូកបីជាន់ស្រស់ (Pork Belly)', price: 15000, quantity: 2 },
+                    { id: 5, title: 'អង្ករនាងមិញផ្ការំដួល 10kg', price: 38000, quantity: 1 }
+                ],
+                itemsSummary: 'សាច់ជ្រូកបីជាន់ស្រស់ (x2), អង្ករនាងមិញផ្ការំដួល 10kg (x1)',
+                total: 68000,
+                paymentStatus: 'paid',
+                paymentConfirmationMessage: '<ទទួលប្រាក់ជោគជ័យ> សូមអរគុណដែលបានគាំទ្រ ផលិតផលខ្មែរយើង',
+                paymentConfirmedAt: '2026. 12. 08. 오후 1:15:00',
+                createdAtTs: Date.now() - 3600000,
+                date: '2026. 12. 08. 오후 1:05:12'
+            },
+            {
+                id: 'SKM-739104',
+                userId: 102,
+                name: 'ចាន់ ស្រីនាថ (Chan Sreyneath)',
+                phone: '010-7744-1122',
+                address: '서울특별시 종로구 창신동 456-12',
+                deliveryMethod: 'quick',
+                deliveryNote: 'តេមកមុនពេលមកដល់',
+                deliveryStatus: 'preparing',
+                trackingNumber: '',
+                bankName: 'Woori Bank',
+                bankAccount: '01020393998',
+                bankHolder: '김민지 ( 쫌너뜨러찌아 )',
+                items: [
+                    { id: 4, title: 'ប្រហុកសាច់ប៉ាទឹក (Khmer Prahok)', price: 12000, quantity: 1 },
+                    { id: 6, title: 'ស្វាយកែវរមៀតទុំ', price: 8500, quantity: 2 }
+                ],
+                itemsSummary: 'ប្រហុកសាច់ប៉ាទឹក (x1), ស្វាយកែវរមៀតទុំ (x2)',
+                total: 32000,
+                paymentStatus: 'pending',
+                paymentConfirmationMessage: '',
+                paymentConfirmedAt: '',
+                createdAtTs: Date.now() - 1200000,
+                date: '2026. 12. 08. 오후 1:25:40'
+            }
+        ];
+
         function safeStorageRead(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1675,23 +1936,16 @@
                 wooriBankAccount: '01020393998',
                 wooriBankHolder: '김민지 ( 쫌너뜨러찌아 )',
 
-                // Admin Firebase Authentication State (No Demo Mode)
                 isAdminAuthenticated: false,
-                adminUserEmail: '',
                 adminPinModalOpen: false,
+                adminPinInput: '',
                 adminAuthEmail: '',
                 adminAuthPassword: '',
-                adminAuthError: '',
                 adminAuthLoading: false,
                 adminSessionTimer: null,
                 logoClickCount: 0,
                 logoClickTimer: null,
                 latestOrderAlert: null,
-
-                // Admin Notification Bell State
-                adminNotifDrawerOpen: false,
-                readOrderNotifIds: [],
-                knownOrderIds: [],
 
                 users: [],
                 currentUser: null,
@@ -1802,10 +2056,9 @@
 
                     this.cart = safeStorageRead('sk_mart_cart', []);
                     this.wishlist = safeStorageRead('sk_mart_wishlist', [1, 4]);
-                    this.readOrderNotifIds = safeStorageRead('sk_mart_read_notif_ids', []);
 
-                    const savedOrders = safeStorageRead('sk_mart_orders', []);
-                    const initialOrders = Array.isArray(savedOrders) ? savedOrders : [];
+                    const savedOrders = safeStorageRead('sk_mart_orders', null);
+                    const initialOrders = (Array.isArray(savedOrders) && savedOrders.length > 0) ? savedOrders : SAMPLE_ORDERS;
                     this.orders = initialOrders.map(o => ({
                         ...o,
                         bankHolder: o.bankHolder || this.wooriBankHolder,
@@ -1814,12 +2067,10 @@
                         paymentConfirmedAt: o.paymentConfirmedAt || '',
                         deliveryMethod: o.deliveryMethod || 'courier',
                         deliveryStatus: o.deliveryStatus || 'preparing',
-                        trackingNumber: o.trackingNumber || '',
-                        shippingFee: typeof o.shippingFee === 'number' ? o.shippingFee : 0
+                        trackingNumber: o.trackingNumber || ''
                     }));
-                    this.knownOrderIds = this.orders.map(o => o.id);
+                    safeStorageWrite('sk_mart_orders', this.orders);
 
-                    // Preserved Firebase Realtime Database Config
                     const urlParams = new URLSearchParams(window.location.search);
                     const fbParam = urlParams.get('fb');
                     const DEFAULT_FB_CONFIG = {
@@ -1835,8 +2086,8 @@
                             if (decodedUrl.startsWith('http')) {
                                 this.firebaseForm = {
                                     databaseURL: decodedUrl,
-                                    apiKey: savedFbConfig?.apiKey || DEFAULT_FB_CONFIG.apiKey,
-                                    projectId: savedFbConfig?.projectId || DEFAULT_FB_CONFIG.projectId
+                                    apiKey: savedFbConfig?.apiKey || '',
+                                    projectId: savedFbConfig?.projectId || ''
                                 };
                                 safeStorageWrite('sk_mart_firebase_config', this.firebaseForm);
                             }
@@ -1861,58 +2112,16 @@
                     if (urlParams.get('qr') === '1') {
                         this.isQrScanned = true;
                         this.currentTab = 'store';
+                        this.isAdminAuthenticated = false;
                         if (!this.currentUser) {
                             setTimeout(() => this.openAuthModal('login'), 500);
                         }
-                    } else if (urlParams.get('admin') === '1' && !this.isAdminAuthenticated) {
-                        this.openAdminLoginModal();
+                    } else if (urlParams.get('admin') === '1') {
+                        this.adminPinInput = '';
+                        this.adminPinModalOpen = true;
                     }
                 },
 
-                // ==================== NOTIFICATION BELL & SOUND HELPERS ====================
-                get unreadAdminNotificationsCount() {
-                    return this.orders.filter(o => !this.readOrderNotifIds.includes(o.id)).length;
-                },
-
-                isOrderNotificationRead(orderId) {
-                    return this.readOrderNotifIds.includes(orderId);
-                },
-
-                toggleAdminNotifDrawer() {
-                    this.adminNotifDrawerOpen = !this.adminNotifDrawerOpen;
-                },
-
-                markOrderNotificationRead(orderId) {
-                    if (!orderId || this.readOrderNotifIds.includes(orderId)) return;
-                    this.readOrderNotifIds = [...this.readOrderNotifIds, orderId];
-                    safeStorageWrite('sk_mart_read_notif_ids', this.readOrderNotifIds);
-                },
-
-                markAllAdminNotificationsRead() {
-                    const allIds = this.orders.map(o => o.id);
-                    this.readOrderNotifIds = Array.from(new Set([...this.readOrderNotifIds, ...allIds]));
-                    safeStorageWrite('sk_mart_read_notif_ids', this.readOrderNotifIds);
-                    this.showToast('បានសម្គាល់ថាបានអានសារទាំងអស់រួចរាល់', 'info');
-                },
-
-                playBellNotificationSound() {
-                    try {
-                        if (typeof Tone !== 'undefined') {
-                            if (Tone.context.state !== 'running') {
-                                Tone.start().catch(() => {});
-                            }
-                            const synth = new Tone.Synth({
-                                oscillator: { type: 'triangle' },
-                                envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.6 }
-                            }).toDestination();
-                            const now = Tone.now();
-                            synth.triggerAttackRelease('E6', '16n', now);
-                            synth.triggerAttackRelease('A6', '8n', now + 0.14);
-                        }
-                    } catch (e) {}
-                },
-
-                // ==================== FIREBASE INTEGRATION & AUTH STATE (PRESERVED) ====================
                 updateQrStoreUrl() {
                     const baseUrl = window.location.href.split('?')[0];
                     if (this.firebaseConnected && this.firebaseForm.databaseURL) {
@@ -1966,24 +2175,6 @@
                         fbApp = firebase.initializeApp(initOptions, appName);
                         const db = fbApp.database();
                         this.firebaseDbRef = db.ref('sk_mart_khmer');
-
-                        if (fbApp.auth) {
-                            fbApp.auth().onAuthStateChanged((user) => {
-                                if (user) {
-                                    this.isAdminAuthenticated = true;
-                                    this.adminUserEmail = user.email || '';
-                                    this.attachAdminRealtimeListeners();
-                                    this.startAdminIdleAutoLogout(30);
-                                } else {
-                                    this.isAdminAuthenticated = false;
-                                    this.adminUserEmail = '';
-                                    this.adminListenersAttached = false;
-                                    if (this.currentTab === 'admin') {
-                                        this.currentTab = 'store';
-                                    }
-                                }
-                            });
-                        }
 
                         db.ref('.info/connected').on('value', (snap) => {
                             this.firebaseConnected = Boolean(snap.val());
@@ -2081,18 +2272,8 @@
                             paymentStatus: o.paymentStatus || 'pending',
                             deliveryMethod: o.deliveryMethod || 'courier',
                             deliveryStatus: o.deliveryStatus || 'preparing',
-                            trackingNumber: o.trackingNumber || '',
-                            shippingFee: typeof o.shippingFee === 'number' ? o.shippingFee : 0
+                            trackingNumber: o.trackingNumber || ''
                         })).sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
-
-                        const newlyArrived = normalized.filter(o => !this.knownOrderIds.includes(o.id));
-                        if (newlyArrived.length > 0) {
-                            const newest = newlyArrived[0];
-                            this.latestOrderAlert = newest;
-                            this.playBellNotificationSound();
-                            this.showToast(`🔔 មានការកុម្ម៉ង់ថ្មី ${newest.id} ពី ${newest.name} (₩${this.formatWon(newest.total)})`, 'info');
-                        }
-                        this.knownOrderIds = normalized.map(o => o.id);
 
                         this.isApplyingRemoteUpdate = true;
                         this.orders = normalized;
@@ -2110,15 +2291,14 @@
                 },
 
                 syncAllToFirebase() {
-                    if (!this.firebaseDbRef || !this.isAdminAuthenticated) return;
-                    this.firebaseDbRef.child('products').set(this.products).catch(() => {});
-                    this.firebaseDbRef.child('categories').set(this.categories).catch(() => {});
-                    this.firebaseDbRef.child('users').set(this.users).catch(() => {});
-                    this.orders.forEach(o => {
-                        if (o && o.id) {
-                            this.firebaseDbRef.child('orders').child(o.id).set(o).catch(() => {});
-                        }
-                    });
+                    if (!this.firebaseDbRef) return;
+                    this.firebaseDbRef.set({
+                        products: this.products,
+                        categories: this.categories,
+                        users: this.users,
+                        orders: this.orders,
+                        updatedAt: Date.now()
+                    }).catch(() => {});
                 },
 
                 disconnectFirebase() {
@@ -2173,12 +2353,6 @@
                     safeStorageWrite('sk_mart_dark_mode', this.darkMode);
                 },
 
-                openAdminLoginModal() {
-                    this.adminAuthError = '';
-                    this.adminAuthPassword = '';
-                    this.adminPinModalOpen = true;
-                },
-
                 handleLogoClick() {
                     if (this.currentTab === 'store') {
                         this.resetFilters();
@@ -2194,64 +2368,43 @@
                             this.currentTab = 'admin';
                             this.attachAdminRealtimeListeners();
                         } else {
-                            this.openAdminLoginModal();
+                            this.adminPinInput = '';
+                            this.adminPinModalOpen = true;
                         }
                     }
                 },
 
                 async loginAdminWithFirebase() {
-                    this.adminAuthError = '';
                     const email = (this.adminAuthEmail || '').trim();
                     const password = this.adminAuthPassword || '';
 
                     if (!email || !password) {
-                        this.adminAuthError = 'សូមបញ្ចូល Email និង Password របស់ Admin!';
+                        this.showToast('សូមបញ្ចូល Email និង Password របស់ Admin!', 'error');
                         return;
                     }
 
-                    if (typeof firebase === 'undefined' || !firebase.auth) {
-                        this.adminAuthError = 'ប្រព័ន្ធ Firebase Auth មិនទាន់រួចរាល់ទេ!';
-                        return;
-                    }
-
-                    let fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
-                    if (!fbApp && this.firebaseForm.databaseURL) {
-                        this.connectFirebase(this.firebaseForm, true);
-                        fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
-                    }
-
-                    if (!fbApp) {
-                        this.adminAuthError = 'សូមពិនិត្យការភ្ជាប់ Firebase ជាមុនសិន!';
+                    if (!this.firebaseConnected || typeof firebase === 'undefined' || !firebase.auth) {
+                        this.showToast('សូមភ្ជាប់ Firebase Database URL & API Key ជាមុនសិន!', 'error');
                         return;
                     }
 
                     this.adminAuthLoading = true;
                     try {
+                        const fbApp = firebase.app('skMartRealtimeSyncApp');
                         const credential = await fbApp.auth().signInWithEmailAndPassword(email, password);
 
                         if (credential && credential.user) {
                             this.isAdminAuthenticated = true;
-                            this.adminUserEmail = credential.user.email || email;
                             this.adminPinModalOpen = false;
                             this.currentTab = 'admin';
                             this.adminAuthPassword = '';
-                            this.adminAuthError = '';
                             this.attachAdminRealtimeListeners();
                             this.startAdminIdleAutoLogout(30);
-                            this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${this.adminUserEmail})!`);
+                            this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${credential.user.email})!`);
                         }
                     } catch (err) {
                         console.error('Admin Firebase Auth error:', err);
-                        const code = err?.code || '';
-                        if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
-                            this.adminAuthError = 'Email ឬ Password មិនត្រឹមត្រូវទេ!';
-                        } else if (code === 'auth/too-many-requests') {
-                            this.adminAuthError = 'ព្យាយាមចូលខុសច្រើនដងពេក សូមរង់ចាំបន្តិច!';
-                        } else if (code === 'auth/network-request-failed') {
-                            this.adminAuthError = 'គ្មានការតភ្ជាប់អ៊ីនធឺណិត សូមពិនិត្យម្តងទៀត!';
-                        } else {
-                            this.adminAuthError = 'បរាជ័យក្នុងការចូលប្រព័ន្ធ Admin សូមព្យាយាមម្តងទៀត!';
-                        }
+                        this.showToast('Email ឬ Password មិនត្រឹមត្រូវទេ!', 'error');
                     } finally {
                         this.adminAuthLoading = false;
                     }
@@ -2271,16 +2424,13 @@
                     clearTimeout(this.adminSessionTimer);
                     this.currentTab = 'store';
                     this.isAdminAuthenticated = false;
-                    this.adminUserEmail = '';
                     this.adminListenersAttached = false;
-                    this.adminNotifDrawerOpen = false;
                     try {
                         if (typeof firebase !== 'undefined' && firebase.auth) {
                             const fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
                             if (fbApp) await fbApp.auth().signOut();
                         }
                     } catch (err) {}
-                    this.showToast('បានចាកចេញពីផ្ទាំងគ្រប់គ្រង Admin រួចរាល់', 'info');
                 },
 
                 copyWooriAccount() {
@@ -2308,7 +2458,6 @@
                 },
 
                 confirmPaymentReceived(orderId) {
-                    if (!this.isAdminAuthenticated) return;
                     const target = this.orders.find(o => o.id === orderId);
                     if (!target) return;
 
@@ -2317,7 +2466,6 @@
 
                     const updatedOrder = {
                         ...target,
-                        id: target.id,
                         paymentStatus: 'paid',
                         paymentConfirmationMessage: smsMessage,
                         paymentConfirmedAt: confirmedAt
@@ -2325,13 +2473,7 @@
 
                     this.orders = this.orders.map(ord => ord.id === orderId ? updatedOrder : ord);
                     safeStorageWrite('sk_mart_orders', this.orders);
-                    this.markOrderNotificationRead(orderId);
-
-                    if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
-                        this.firebaseDbRef.child('orders').child(orderId).set(updatedOrder).catch((err) => {
-                            console.warn('Payment status sync failed:', err);
-                        });
-                    }
+                    this.syncNodeToFirebase('orders', this.orders);
 
                     this.showToast(`បានបញ្ជាក់ទទួលប្រាក់ពី "${target.name}" រួចរាល់!`);
                     this.openSmsDispatchModal(updatedOrder);
@@ -2378,50 +2520,17 @@
                 },
 
                 updateDeliveryStatus(orderId, newStatus) {
-                    if (!this.isAdminAuthenticated) return;
-                    const target = this.orders.find(o => o.id === orderId);
-                    if (!target) return;
-
-                    const updatedOrder = {
-                        ...target,
-                        id: target.id,
-                        deliveryStatus: newStatus
-                    };
-
-                    this.orders = this.orders.map(ord => ord.id === orderId ? updatedOrder : ord);
+                    this.orders = this.orders.map(ord => ord.id === orderId ? { ...ord, deliveryStatus: newStatus } : ord);
                     safeStorageWrite('sk_mart_orders', this.orders);
-                    this.markOrderNotificationRead(orderId);
-
-                    if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
-                        this.firebaseDbRef.child('orders').child(orderId).set(updatedOrder).catch((err) => {
-                            console.warn('Delivery status sync failed:', err);
-                        });
-                    }
-
+                    this.syncNodeToFirebase('orders', this.orders);
                     this.showToast(`បានប្តូរស្ថានភាពដឹកជញ្ជូនទៅជា "${this.getDeliveryStatusLabel(newStatus)}"`, 'info');
                 },
 
                 updateTrackingNumber(orderId, trackingVal) {
-                    if (!this.isAdminAuthenticated) return;
                     const cleaned = (trackingVal || '').trim();
-                    const target = this.orders.find(o => o.id === orderId);
-                    if (!target) return;
-
-                    const updatedOrder = {
-                        ...target,
-                        id: target.id,
-                        trackingNumber: cleaned
-                    };
-
-                    this.orders = this.orders.map(ord => ord.id === orderId ? updatedOrder : ord);
+                    this.orders = this.orders.map(ord => ord.id === orderId ? { ...ord, trackingNumber: cleaned } : ord);
                     safeStorageWrite('sk_mart_orders', this.orders);
-
-                    if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
-                        this.firebaseDbRef.child('orders').child(orderId).set(updatedOrder).catch((err) => {
-                            console.warn('Tracking number sync failed:', err);
-                        });
-                    }
-
+                    this.syncNodeToFirebase('orders', this.orders);
                     if (cleaned) this.showToast(`បានរក្សាទុកលេខកូដដឹកជញ្ជូន "${cleaned}"`);
                 },
 
@@ -2435,7 +2544,7 @@
                 },
 
                 requestDeleteOrder(order) {
-                    if (!order || !this.isAdminAuthenticated) return;
+                    if (!order) return;
                     this.orderPendingDelete = { ...order };
                     this.deleteOrderModalOpen = true;
                 },
@@ -2446,18 +2555,13 @@
                 },
 
                 confirmDeleteOrder() {
-                    if (!this.orderPendingDelete || !this.isAdminAuthenticated) return;
+                    if (!this.orderPendingDelete) return;
                     const deletedId = this.orderPendingDelete.id;
                     const deletedName = this.orderPendingDelete.name;
 
                     this.orders = this.orders.filter(ord => ord.id !== deletedId);
                     safeStorageWrite('sk_mart_orders', this.orders);
-
-                    if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
-                        this.firebaseDbRef.child('orders').child(deletedId).remove().catch((err) => {
-                            console.warn('Order delete sync failed:', err);
-                        });
-                    }
+                    this.syncNodeToFirebase('orders', this.orders);
 
                     if (this.latestOrderAlert && this.latestOrderAlert.id === deletedId) {
                         this.latestOrderAlert = null;
@@ -2853,6 +2957,10 @@
                     }
                 },
 
+                getUserOrderCount(user) {
+                    return this.orders.filter(o => o.userId === user.id || this.normalizePhoneDigits(o.phone) === this.normalizePhoneDigits(user.phone)).length;
+                },
+
                 openQrModal() {
                     this.updateQrStoreUrl();
                     this.qrModalOpen = true;
@@ -2962,26 +3070,17 @@
                     return Math.round(this.cartSubtotal * this.discountRate);
                 },
 
-                get shippingFee() {
-                    if (this.cartSubtotal === 0) return 0;
-                    return this.cartSubtotal >= 50000 ? 0 : 4000;
-                },
-
-                get remainingForFreeShipping() {
-                    return Math.max(0, 50000 - this.cartSubtotal);
-                },
-
                 get finalTotal() {
-                    return Math.max(0, this.cartSubtotal - this.discountAmount + this.shippingFee);
+                    const shipping = this.cartSubtotal >= 50000 || this.cartSubtotal === 0 ? 0 : 3000;
+                    return Math.max(0, this.cartSubtotal - this.discountAmount + shipping);
                 },
 
-                openCategoryModal() {
-                    if (!this.isAdminAuthenticated) return;
-                    this.newCategoryName = '';
-                    this.categoryModalOpen = true;
+                getCategoryCount(cat) {
+                    return this.products.filter(p => p.category === cat).length;
                 },
+
+                openCategoryModal() { this.newCategoryName = ''; this.categoryModalOpen = true; },
                 saveCategory() {
-                    if (!this.isAdminAuthenticated) return;
                     const trimmed = this.newCategoryName.trim();
                     if (!trimmed || this.categories.includes(trimmed)) return;
                     this.categories.push(trimmed);
@@ -2990,21 +3089,23 @@
                     this.categoryModalOpen = false;
                     this.showToast(`បានបន្ថែម Category "${trimmed}"!`);
                 },
+                deleteCategory(cat) {
+                    this.categories = this.categories.filter(c => c !== cat);
+                    safeStorageWrite('sk_mart_categories', this.categories);
+                    this.syncNodeToFirebase('categories', this.categories);
+                },
 
                 openAddProductModal() {
-                    if (!this.isAdminAuthenticated) return;
                     this.isEditing = false; this.editingProductId = null;
                     this.productForm = { title: '', category: this.categories.find(c => c !== 'All') || 'ត្រីសាច់', price: '', oldPrice: '', stockStatus: 'in_stock', image: '', description: '', badge: '' };
                     this.productModalOpen = true;
                 },
                 editProduct(product) {
-                    if (!this.isAdminAuthenticated) return;
                     this.isEditing = true; this.editingProductId = product.id;
                     this.productForm = { ...product };
                     this.productModalOpen = true;
                 },
                 saveProduct() {
-                    if (!this.isAdminAuthenticated) return;
                     if (this.isEditing) {
                         this.products = this.products.map(p => p.id === this.editingProductId ? { ...p, ...this.productForm, price: Number(this.productForm.price) } : p);
                     } else {
@@ -3016,13 +3117,11 @@
                     this.showToast('បានរក្សាទុកផលិតផលជោគជ័យ!');
                 },
                 updateProductStock(id, newStockStatus) {
-                    if (!this.isAdminAuthenticated) return;
                     this.products = this.products.map(p => p.id === id ? { ...p, stockStatus: newStockStatus } : p);
                     safeStorageWrite('sk_mart_products', this.products);
                     this.syncNodeToFirebase('products', this.products);
                 },
                 deleteProduct(id) {
-                    if (!this.isAdminAuthenticated) return;
                     this.products = this.products.filter(p => p.id !== id);
                     safeStorageWrite('sk_mart_products', this.products);
                     this.syncNodeToFirebase('products', this.products);
@@ -3092,7 +3191,6 @@
 
                 processOrder() {
                     const orderedItems = this.cart.map(i => ({ id: i.id, title: i.title, price: i.price, quantity: i.quantity }));
-                    const currentShipping = this.shippingFee;
                     const newOrder = {
                         id: 'SKM-' + Math.floor(100000 + Math.random() * 900000),
                         userId: this.currentUser ? this.currentUser.id : null,
@@ -3108,7 +3206,6 @@
                         bankHolder: this.wooriBankHolder,
                         items: orderedItems,
                         itemsSummary: orderedItems.map(i => `${i.title} (x${i.quantity})`).join(', '),
-                        shippingFee: currentShipping,
                         total: this.finalTotal,
                         paymentStatus: 'pending',
                         createdAtTs: Date.now(),
@@ -3117,19 +3214,22 @@
 
                     this.lastOrder = newOrder;
                     this.orders.unshift(newOrder);
-                    this.knownOrderIds = Array.from(new Set([newOrder.id, ...this.knownOrderIds]));
                     safeStorageWrite('sk_mart_orders', this.orders);
 
                     if (this.firebaseDbRef && !this.isApplyingRemoteUpdate) {
-                        this.firebaseDbRef.child('orders').child(newOrder.id).set(newOrder).catch((err) => {
-                            console.warn('Order write failed:', err);
-                            this.showToast('រក្សាទុកក្នុងម៉ាស៊ីនរួចរាល់ ប៉ុន្តែមិនអាចផ្ញើទៅ Firebase បានទេ', 'info');
-                        });
+                        if (this.isAdminAuthenticated) {
+                            this.firebaseDbRef.child('orders').set(this.orders).catch((err) => {
+                                console.warn('Admin orders sync failed:', err);
+                            });
+                        } else {
+                            this.firebaseDbRef.child('orders').child(newOrder.id).set(newOrder).catch((err) => {
+                                console.warn('New order write failed:', err);
+                                this.showToast('រក្សាទុកក្នុងម៉ាស៊ីនរួចរាល់ ប៉ុន្តែមិនអាចផ្ញើទៅ Firebase បានទេ', 'info');
+                            });
+                        }
                     }
 
                     this.latestOrderAlert = newOrder;
-                    this.playBellNotificationSound();
-
                     this.checkoutOpen = false;
                     this.cart = [];
                     safeStorageWrite('sk_mart_cart', this.cart);
