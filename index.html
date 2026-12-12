@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sk-ម៉ាតខ្មែរ (Sk-Mart Khmer) - ហាងទំនិញខ្មែរ-កូរ៉េ អនឡាញ</title>
+
+    <!-- Google Fonts: Kantumruy Pro for crisp Khmer & Latin typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -16,211 +25,200 @@
                     }
                 }
             }
-        }
+        };
     </script>
-    <!-- Google Fonts: Kantumruy Pro -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- QRCode & PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- Tone.js for Bell Notification Sound -->
+
+    <!-- Tone.js for Order Notification Bell Sound -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
-    <!-- Firebase Realtime Database & Auth SDK (v10 compat - Preserved) -->
+    <!-- QRCode.js for Store QR Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- html2pdf.js for Exporting Sales Report PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Firebase SDK (Compat v10 for Realtime Database & Email/Password Auth) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <style>
         [x-cloak] { display: none !important; }
-        body { font-family: 'Kantumruy Pro', sans-serif; }
-        @keyframes bump {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.25); }
-        }
-        .animate-bump { animation: bump 0.35s ease; }
 
         @keyframes bellRing {
             0%, 100% { transform: rotate(0deg); }
-            15% { transform: rotate(18deg); }
-            30% { transform: rotate(-16deg); }
-            45% { transform: rotate(12deg); }
-            60% { transform: rotate(-10deg); }
-            75% { transform: rotate(6deg); }
+            15% { transform: rotate(16deg); }
+            30% { transform: rotate(-14deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-8deg); }
+            75% { transform: rotate(4deg); }
         }
         .animate-bell {
+            animation: bellRing 1.3s ease-in-out infinite;
             transform-origin: top center;
-            animation: bellRing 0.9s ease-in-out infinite;
         }
 
+        @keyframes popScale {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+        .animate-bump {
+            animation: popScale 0.35s ease-out;
+        }
+
+        /* Print Styles for Receipt Preview (Standard A4 & Thermal 58/80mm) */
         @media print {
-            body * { visibility: hidden !important; }
-            #printable-receipt-area, #printable-receipt-area * { visibility: visible !important; }
+            body * {
+                visibility: hidden !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #printable-receipt-area,
+            #printable-receipt-area * {
+                visibility: visible !important;
+            }
             #printable-receipt-area {
                 position: fixed !important;
                 left: 0 !important;
                 top: 0 !important;
                 width: 100% !important;
-                max-width: 100% !important;
                 border: none !important;
                 box-shadow: none !important;
-                margin: 0 !important;
-                padding: 10px !important;
                 background: #ffffff !important;
                 color: #000000 !important;
             }
             #printable-receipt-area.receipt-mode-thermal {
-                max-width: 76mm !important;
-                width: 76mm !important;
-                font-size: 11px !important;
+                max-width: 72mm !important;
+                padding: 4mm !important;
             }
-            .no-print { display: none !important; }
         }
     </style>
 </head>
-<body x-data="storeApp()" x-init="initApp()" class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+<body x-data="storeApp()" x-init="initApp()" class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300 antialiased">
 
-    <!-- ==================== TOAST NOTIFICATIONS ==================== -->
-    <div class="fixed bottom-4 right-4 z-[70] flex flex-col space-y-2 max-w-xs sm:max-w-sm pointer-events-none no-print">
+    <!-- ==================== FLOATING TOAST NOTIFICATIONS ==================== -->
+    <div class="fixed bottom-4 right-4 z-[70] space-y-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print">
         <template x-for="toast in toasts" :key="toast.id">
             <div x-show="toast.visible"
-                 x-transition:enter="transition ease-out duration-300"
-                 x-transition:enter-start="opacity-0 translate-y-4"
-                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition
                  :class="{
-                    'bg-emerald-600 text-white': toast.type === 'success',
-                    'bg-rose-600 text-white': toast.type === 'error',
-                    'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700': toast.type === 'info'
+                     'bg-emerald-600 text-white border-emerald-500': toast.type === 'success',
+                     'bg-rose-600 text-white border-rose-500': toast.type === 'error',
+                     'bg-slate-900 text-white border-slate-700': toast.type === 'info'
                  }"
-                 class="px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center space-x-2.5 pointer-events-auto">
+                 class="pointer-events-auto p-3.5 rounded-2xl shadow-2xl border flex items-center space-x-3 text-xs font-bold">
                 <i :class="{
                     'fa-solid fa-circle-check': toast.type === 'success',
                     'fa-solid fa-circle-exclamation': toast.type === 'error',
-                    'fa-solid fa-bell text-amber-400': toast.type === 'info'
-                }"></i>
-                <span x-text="toast.message"></span>
+                    'fa-solid fa-bell': toast.type === 'info'
+                }" class="text-base flex-shrink-0"></i>
+                <span class="flex-1 leading-relaxed" x-text="toast.message"></span>
             </div>
         </template>
     </div>
 
-    <!-- ==================== CUSTOMER PAYMENT RECEIVED BANNER ==================== -->
-    <div x-show="customerPaymentBanner" x-cloak class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 shadow-lg relative z-40 no-print">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs">
-            <div class="flex items-center space-x-2.5">
-                <i class="fa-solid fa-circle-check text-lg text-amber-300"></i>
+    <!-- ==================== CUSTOMER PAYMENT RECEIVED NOTIFICATION BANNER ==================== -->
+    <div x-show="customerPaymentBanner" x-cloak class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-4 py-3 shadow-lg relative z-40 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div class="flex items-center space-x-2.5 text-center sm:text-left">
+                <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </span>
                 <div>
-                    <div class="font-black" x-text="customerPaymentBanner?.message"></div>
-                    <div class="opacity-90 text-[11px]" x-text="'វិក្កយបត្រ: ' + (customerPaymentBanner?.orderId || '') + ' • ទឹកប្រាក់: ₩' + formatWon(customerPaymentBanner?.total || 0)"></div>
+                    <span class="font-black" x-text="customerPaymentBanner?.message"></span>
+                    <span class="opacity-90 ml-1" x-text="'(វិក្កយបត្រ៖ ' + (customerPaymentBanner?.orderId || '') + ' • ₩' + formatWon(customerPaymentBanner?.total || 0) + ')'"></span>
                 </div>
             </div>
-            <button type="button" @click="dismissCustomerPaymentBanner()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-[11px]">យល់ព្រម</button>
+            <button type="button" @click="dismissCustomerPaymentBanner()" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-[11px] whitespace-nowrap">
+                យល់ព្រម
+            </button>
         </div>
     </div>
 
-    <!-- ==================== HEADER / NAVIGATION ==================== -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
+    <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-            <!-- Brand Logo (Click 5x for Hidden Admin Access) -->
+            <!-- Brand Logo (Click 5 times quickly to open Admin Firebase Auth Login Modal) -->
             <div @click="handleLogoClick()" class="flex items-center space-x-3 cursor-pointer select-none group">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
                     Sk
                 </div>
                 <div>
                     <div class="flex items-center space-x-1.5">
-                        <span class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">Sk-ម៉ាតខ្មែរ</span>
-                        <span x-show="firebaseConnected" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span>LIVE
-                        </span>
+                        <span class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Sk-ម៉ាតខ្មែរ</span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">KR-KH</span>
                     </div>
-                    <span class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 block">ហាងទំនិញខ្មែរនៅកូរ៉េ • Woori Bank</span>
+                    <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 block">គ្រឿងទេស & ម្ហូបខ្មែរនៅកូរ៉េ</span>
                 </div>
             </div>
 
-            <!-- Search Bar (Desktop) -->
-            <div x-show="currentTab === 'store'" class="hidden md:flex flex-1 max-w-md mx-4">
-                <div class="relative w-full">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" x-model="searchQuery" placeholder="ស្វែងរកទំនិញខ្មែរ (អង្ករ, ប្រហុក, សាច់ជ្រូក...)"
-                           class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 text-xs focus:outline-none transition-all">
-                </div>
-            </div>
-
-            <!-- Right Actions -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
-                <!-- Admin Access / Switcher Button -->
-                <template x-if="isAdminAuthenticated">
-                    <div class="flex items-center space-x-1.5">
-                        <!-- Admin Notification Bell in Header when in Admin Mode -->
-                        <button x-show="currentTab === 'admin'" type="button" @click="toggleAdminNotifDrawer()"
-                                class="relative p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-500 transition-colors"
-                                title="កណ្តឹងសារកុម្ម៉ង់ថ្មី">
-                            <i :class="unreadAdminNotificationsCount > 0 ? 'fa-solid fa-bell animate-bell text-amber-500' : 'fa-regular fa-bell text-slate-400'" class="text-sm"></i>
-                            <span x-show="unreadAdminNotificationsCount > 0" x-text="unreadAdminNotificationsCount"
-                                  class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow"></span>
-                        </button>
-
-                        <button type="button"
-                                @click="currentTab = (currentTab === 'admin' ? 'store' : 'admin'); if(currentTab === 'admin') attachAdminRealtimeListeners();"
-                                :class="currentTab === 'admin' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 dark:bg-slate-700 text-amber-400'"
-                                class="px-3 py-2 rounded-xl text-xs font-black flex items-center space-x-1.5 shadow-sm transition-all">
-                            <i :class="currentTab === 'admin' ? 'fa-solid fa-store' : 'fa-solid fa-user-shield'"></i>
-                            <span x-text="currentTab === 'admin' ? 'ទៅហាងទំនិញ' : 'Admin (' + pendingOrdersCount + ')'"></span>
-                        </button>
-                    </div>
-                </template>
-
-                <!-- Quick Admin Login Icon (for easy preview access) -->
-                <template x-if="!isAdminAuthenticated">
-                    <button type="button" @click="adminPinModalOpen = true"
-                            class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 transition-colors"
-                            title="ចូលផ្ទាំងគ្រប់គ្រង Admin">
-                        <i class="fa-solid fa-user-shield text-sm"></i>
+            <!-- Desktop Search Bar -->
+            <div x-show="currentTab === 'store'" class="hidden md:block flex-1 max-w-md mx-4">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" x-model="searchQuery" placeholder="ស្វែងរកសាច់ ត្រី បន្លែ អង្ករ គ្រឿងទេស..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm focus:outline-none transition-all">
+                    <button type="button" x-show="searchQuery" @click="searchQuery = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
-                </template>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <!-- Admin Badge Switch if Authenticated -->
+                <button type="button" x-show="isAdminAuthenticated" x-cloak
+                        @click="currentTab = currentTab === 'admin' ? 'store' : 'admin'"
+                        class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center space-x-1.5 shadow-sm transition-all">
+                    <i :class="currentTab === 'admin' ? 'fa-solid fa-store' : 'fa-solid fa-user-shield'"></i>
+                    <span class="hidden sm:inline" x-text="currentTab === 'admin' ? 'ទៅមុខហាង' : 'ផ្ទាំង Admin'"></span>
+                </button>
 
                 <!-- QR Code Button -->
-                <button type="button" @click="openQrModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="QR Code ហាង">
-                    <i class="fa-solid fa-qrcode text-sm"></i>
+                <button type="button" @click="openQrModal()" title="បង្ហាញ QR Code ហាង"
+                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    <i class="fa-solid fa-qrcode text-sm sm:text-base"></i>
                 </button>
 
                 <!-- Dark Mode Toggle -->
-                <button type="button" @click="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition-colors" title="ប្តូរពន្លឺ / ងងឹត">
-                    <i :class="darkMode ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" class="text-sm"></i>
+                <button type="button" @click="toggleDarkMode()" title="ប្តូរពន្លឺ / ងងឹត"
+                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    <i :class="darkMode ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon'" class="text-sm sm:text-base"></i>
                 </button>
 
                 <!-- Wishlist Button -->
-                <button x-show="currentTab === 'store'" type="button" @click="showWishlistModal = true"
+                <button type="button" @click="showWishlistModal = true" title="បញ្ជីប្រាថ្នា"
                         :class="wishlistBump ? 'animate-bump' : ''"
                         class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-                    <i class="fa-solid fa-heart text-rose-500 text-sm"></i>
+                    <i class="fa-solid fa-heart text-rose-500 text-sm sm:text-base"></i>
                     <span x-show="wishlist.length > 0" x-text="wishlist.length"
-                          class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center"></span>
+                          class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center"></span>
                 </button>
 
                 <!-- Cart Button -->
-                <button x-show="currentTab === 'store'" type="button" @click="cartOpen = true"
+                <button type="button" @click="cartOpen = true" title="កន្ត្រកទំនិញ"
                         :class="cartBump ? 'animate-bump' : ''"
-                        class="relative flex items-center space-x-2 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all">
-                    <i class="fa-solid fa-basket-shopping text-sm"></i>
-                    <span class="hidden sm:inline">កន្ត្រក</span>
-                    <span x-text="cartTotalItems" class="px-1.5 py-0.5 rounded-md bg-white text-emerald-700 font-black text-[10px]"></span>
+                        class="relative p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-basket-shopping text-sm sm:text-base"></i>
+                    <span x-show="cartTotalItems > 0" x-text="cartTotalItems"
+                          class="px-1.5 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-black"></span>
                 </button>
 
-                <!-- Customer Account / Profile Button -->
+                <!-- Customer Account Button -->
                 <template x-if="!currentUser">
-                    <button type="button" @click="openAuthModal('login')" class="px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs flex items-center space-x-1.5">
-                        <i class="fa-solid fa-user text-emerald-400"></i>
-                        <span>ចូលគណនី</span>
+                    <button type="button" @click="openAuthModal('login')"
+                            class="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center space-x-1.5 transition-colors">
+                        <i class="fa-solid fa-user"></i>
+                        <span class="hidden sm:inline">ចូលគណនី</span>
                     </button>
                 </template>
                 <template x-if="currentUser">
-                    <button type="button" @click="openProfileModal('edit')" class="flex items-center space-x-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold">
+                    <button type="button" @click="openProfileModal('edit')"
+                            class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center space-x-2">
                         <template x-if="currentUser.avatar">
-                            <img :src="currentUser.avatar" class="w-6 h-6 rounded-full object-cover">
+                            <img :src="currentUser.avatar" alt="Avatar" class="w-6 h-6 rounded-full object-cover" @error="currentUser.avatar = ''">
                         </template>
                         <template x-if="!currentUser.avatar">
                             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-black" x-text="(currentUser.name || 'U').charAt(0).toUpperCase()"></span>
@@ -316,6 +314,7 @@
                     <div class="group bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700/70 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col">
                         <div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-slate-900">
                             <img :src="product.image" :alt="product.title" @click="openProductModal(product)"
+                                 onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Sk-Mart'"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer">
                             <span x-show="product.badge" x-text="product.badge"
                                   class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-black shadow-md"></span>
@@ -364,21 +363,21 @@
         </section>
     </main>
 
-    <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+    <!-- ==================== ADMIN DASHBOARD VIEW (FIREBASE AUTHENTICATED ONLY) ==================== -->
     <main x-show="currentTab === 'admin' && isAdminAuthenticated" x-cloak class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
         <!-- Admin Top Bar with Notification Bell -->
         <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl border border-slate-800">
             <div>
-                <div class="flex items-center space-x-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] uppercase">ADMIN PANEL</span>
                     <span :class="firebaseConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold" x-text="firebaseConnected ? 'Firebase Live Sync កំពុងដំណើរការ' : 'Offline Mode'"></span>
+                    <span x-show="adminUserEmail" class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 text-[10px] font-mono" x-text="adminUserEmail"></span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black mt-2">ផ្ទាំងគ្រប់គ្រងហាង Sk-ម៉ាតខ្មែរ</h1>
                 <p class="text-xs text-slate-400 mt-0.5">គ្រប់គ្រងការកុម្ម៉ង់ បញ្ជាក់ការវេរប្រាក់ Woori Bank ការដឹកជញ្ជូន និងស្តុកទំនិញ</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Notification Bell Button (កណ្តឹងសារចូល) -->
                 <button type="button" @click="toggleAdminNotifDrawer()"
                         class="relative px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-black flex items-center space-x-2 transition-all shadow-md">
                     <i :class="unreadAdminNotificationsCount > 0 ? 'fa-solid fa-bell animate-bell text-amber-400' : 'fa-regular fa-bell text-slate-300'" class="text-base"></i>
@@ -593,7 +592,7 @@
                             <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
                                 <td class="py-3 px-3">
                                     <div class="flex items-center space-x-3">
-                                        <img :src="prod.image" class="w-11 h-11 rounded-xl object-cover">
+                                        <img :src="prod.image" class="w-11 h-11 rounded-xl object-cover" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
                                         <span class="font-bold text-slate-900 dark:text-white" x-text="prod.title"></span>
                                     </div>
                                 </td>
@@ -705,15 +704,23 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: ADMIN ACCESS ==================== -->
+    <!-- ==================== MODAL: ADMIN ACCESS (FIREBASE AUTH ONLY - NO DEMO) ==================== -->
     <div x-show="adminPinModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="adminPinModalOpen = false" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 text-center">
+            <button type="button" @click="adminPinModalOpen = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
             <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl mx-auto mb-3">
                 <i class="fa-solid fa-user-shield"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 dark:text-white">ចូលប្រព័ន្ធគ្រប់គ្រងហាង</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">ចូលតាម Firebase Admin Email/Password</p>
+
+            <div x-show="adminAuthError" x-cloak class="mb-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-bold text-left flex items-center space-x-2">
+                <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
+                <span x-text="adminAuthError"></span>
+            </div>
 
             <form @submit.prevent="loginAdminWithFirebase()" class="space-y-2.5 text-left">
                 <div>
@@ -729,13 +736,6 @@
                     <span x-text="adminAuthLoading ? 'កំពុងផ្ទៀងផ្ទាត់...' : 'ចូល Admin (Firebase Auth)'"></span>
                 </button>
             </form>
-
-            <!-- Demo Preview Bypass (If Firebase Auth account isn't created yet in preview) -->
-            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700">
-                <button type="button" @click="enterDemoAdminPreview()" class="w-full py-2 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
-                    បើកមើល Admin Preview (Demo Mode)
-                </button>
-            </div>
         </div>
     </div>
 
@@ -1058,7 +1058,7 @@
     </div>
 
     <!-- ==================== MODAL: ADD/EDIT PRODUCT ==================== -->
-    <div x-show="productModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+    <div x-show="productModalOpen && isAdminAuthenticated" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="productModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6" x-text="isEditing ? 'កែប្រែព័ត៌មានផលិតផល' : 'បន្ថែមផលិតផលថ្មី'"></h3>
@@ -1123,7 +1123,7 @@
     </div>
 
     <!-- ==================== MODAL: ADD CATEGORY ==================== -->
-    <div x-show="categoryModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+    <div x-show="categoryModalOpen && isAdminAuthenticated" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
         <div @click="categoryModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 border border-slate-200 dark:border-slate-700">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">បន្ថែម Category ថ្មី</h3>
@@ -1179,7 +1179,7 @@
                 <div class="flex-1 overflow-y-auto p-6 space-y-4">
                     <template x-for="item in cart" :key="item.id">
                         <div class="flex items-center space-x-4 bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50">
-                            <img :src="item.image" :alt="item.title" class="w-16 h-16 object-cover rounded-xl">
+                            <img :src="item.image" :alt="item.title" class="w-16 h-16 object-cover rounded-xl" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
                             <div class="flex-1 min-w-0">
                                 <h4 x-text="item.title" class="text-xs sm:text-sm font-bold truncate"></h4>
                                 <div class="text-xs text-emerald-600 font-bold mt-0.5">₩<span x-text="formatWon(item.price)"></span></div>
@@ -1302,7 +1302,7 @@
                     <div class="bg-black/25 rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[10px] text-sky-200/80 block">លេខគណនី</span>
-                            <span class="text-xl font-black font-mono">01020393998</span>
+                            <span class="text-xl font-black font-mono" x-text="wooriBankAccount"></span>
                         </div>
                         <button type="button" @click="copyWooriAccount()" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px]">ចម្លងលេខកុង</button>
                     </div>
@@ -1496,14 +1496,14 @@
             <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <button type="button" @click="activeProductModal = null" class="absolute top-4 right-4 text-slate-400 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-                    <img :src="activeProductModal.image" :alt="activeProductModal.title" class="w-full h-64 object-cover rounded-2xl">
+                    <img :src="activeProductModal.image" :alt="activeProductModal.title" class="w-full h-64 object-cover rounded-2xl" onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Sk-Mart'">
                     <div>
                         <span x-text="activeProductModal.category" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md"></span>
                         <h2 x-text="activeProductModal.title" class="text-xl font-bold mt-2 mb-2"></h2>
                         <p x-text="activeProductModal.description" class="text-xs sm:text-sm mb-6 leading-relaxed"></p>
                         <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700">
                             <span class="text-2xl font-black">₩<span x-text="formatWon(activeProductModal.price)"></span></span>
-                            <button type="button" @click="addToCart(activeProductModal); activeProductModal = null" class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-2xl text-xs sm:text-sm">បន្ថែមទៅកន្ត្រក</button>
+                            <button type="button" :disabled="activeProductModal.stockStatus === 'out_of_stock'" @click="addToCart(activeProductModal); activeProductModal = null" class="px-5 py-2.5 bg-emerald-600 disabled:bg-slate-400 text-white font-bold rounded-2xl text-xs sm:text-sm">បន្ថែមទៅកន្ត្រក</button>
                         </div>
                     </div>
                 </div>
@@ -1525,7 +1525,7 @@
             <div class="flex-1 overflow-y-auto py-4 space-y-3">
                 <template x-for="id in wishlist" :key="id">
                     <div x-data="{ prod: getProductById(id) }" x-show="prod" class="flex items-center space-x-3 p-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
-                        <img :src="prod?.image" class="w-12 h-12 object-cover rounded-lg">
+                        <img :src="prod?.image" class="w-12 h-12 object-cover rounded-lg" onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Item'">
                         <div class="flex-1 min-w-0">
                             <h5 x-text="prod?.title" class="text-xs font-bold truncate"></h5>
                             <span class="text-xs text-emerald-600 font-bold">₩<span x-text="formatWon(prod?.price || 0)"></span></span>
@@ -1533,6 +1533,9 @@
                         <button type="button" @click="addToCart(prod)" class="p-2 bg-emerald-600 text-white rounded-lg text-xs"><i class="fa-solid fa-cart-plus"></i></button>
                     </div>
                 </template>
+                <div x-show="wishlist.length === 0" class="text-center py-8 text-xs text-slate-400">
+                    មិនទាន់មានទំនិញក្នុងបញ្ជីប្រាថ្នាទេ
+                </div>
             </div>
         </div>
     </div>
@@ -1632,61 +1635,6 @@
             }
         ];
 
-        const SAMPLE_ORDERS = [
-            {
-                id: 'SKM-849201',
-                userId: 101,
-                name: 'សុខ វិសាល (Sok Visal)',
-                phone: '010-5588-9922',
-                address: '경기도 포천시 소흘읍 송우리 123-45',
-                deliveryMethod: 'courier',
-                deliveryNote: 'សូមដាក់មុខបន្ទប់លេខ 302',
-                deliveryStatus: 'shipping',
-                trackingNumber: 'CJ-6849201948',
-                bankName: 'Woori Bank',
-                bankAccount: '01020393998',
-                bankHolder: '김민지 ( 쫌너뜨러찌아 )',
-                items: [
-                    { id: 1, title: 'សាច់ជ្រូកបីជាន់ស្រស់ (Pork Belly)', price: 15000, quantity: 2 },
-                    { id: 5, title: 'អង្ករនាងមិញផ្ការំដួល 10kg', price: 38000, quantity: 1 }
-                ],
-                itemsSummary: 'សាច់ជ្រូកបីជាន់ស្រស់ (x2), អង្ករនាងមិញផ្ការំដួល 10kg (x1)',
-                shippingFee: 0,
-                total: 68000,
-                paymentStatus: 'paid',
-                paymentConfirmationMessage: '<ទទួលប្រាក់ជោគជ័យ> សូមអរគុណដែលបានគាំទ្រ ផលិតផលខ្មែរយើង',
-                paymentConfirmedAt: '2026. 12. 08. 오후 1:15:00',
-                createdAtTs: Date.now() - 3600000,
-                date: '2026. 12. 08. 오후 1:05:12'
-            },
-            {
-                id: 'SKM-739104',
-                userId: 102,
-                name: 'ចាន់ ស្រីនាថ (Chan Sreyneath)',
-                phone: '010-7744-1122',
-                address: '서울특별시 종로구 창신동 456-12',
-                deliveryMethod: 'quick',
-                deliveryNote: 'តេមកមុនពេលមកដល់',
-                deliveryStatus: 'preparing',
-                trackingNumber: '',
-                bankName: 'Woori Bank',
-                bankAccount: '01020393998',
-                bankHolder: '김민지 ( 쫌너뜨러찌아 )',
-                items: [
-                    { id: 4, title: 'ប្រហុកសាច់ប៉ាទឹក (Khmer Prahok)', price: 12000, quantity: 1 },
-                    { id: 6, title: 'ស្វាយកែវរមៀតទុំ', price: 8500, quantity: 2 }
-                ],
-                itemsSummary: 'ប្រហុកសាច់ប៉ាទឹក (x1), ស្វាយកែវរមៀតទុំ (x2)',
-                shippingFee: 4000,
-                total: 33000,
-                paymentStatus: 'pending',
-                paymentConfirmationMessage: '',
-                paymentConfirmedAt: '',
-                createdAtTs: Date.now() - 1200000,
-                date: '2026. 12. 08. 오후 1:25:40'
-            }
-        ];
-
         function safeStorageRead(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1727,11 +1675,13 @@
                 wooriBankAccount: '01020393998',
                 wooriBankHolder: '김민지 ( 쫌너뜨러찌아 )',
 
+                // Admin Firebase Authentication State (No Demo Mode)
                 isAdminAuthenticated: false,
+                adminUserEmail: '',
                 adminPinModalOpen: false,
-                adminPinInput: '',
                 adminAuthEmail: '',
                 adminAuthPassword: '',
+                adminAuthError: '',
                 adminAuthLoading: false,
                 adminSessionTimer: null,
                 logoClickCount: 0,
@@ -1854,8 +1804,8 @@
                     this.wishlist = safeStorageRead('sk_mart_wishlist', [1, 4]);
                     this.readOrderNotifIds = safeStorageRead('sk_mart_read_notif_ids', []);
 
-                    const savedOrders = safeStorageRead('sk_mart_orders', null);
-                    const initialOrders = (Array.isArray(savedOrders) && savedOrders.length > 0) ? savedOrders : SAMPLE_ORDERS;
+                    const savedOrders = safeStorageRead('sk_mart_orders', []);
+                    const initialOrders = Array.isArray(savedOrders) ? savedOrders : [];
                     this.orders = initialOrders.map(o => ({
                         ...o,
                         bankHolder: o.bankHolder || this.wooriBankHolder,
@@ -1868,7 +1818,6 @@
                         shippingFee: typeof o.shippingFee === 'number' ? o.shippingFee : 0
                     }));
                     this.knownOrderIds = this.orders.map(o => o.id);
-                    safeStorageWrite('sk_mart_orders', this.orders);
 
                     // Preserved Firebase Realtime Database Config
                     const urlParams = new URLSearchParams(window.location.search);
@@ -1912,13 +1861,11 @@
                     if (urlParams.get('qr') === '1') {
                         this.isQrScanned = true;
                         this.currentTab = 'store';
-                        this.isAdminAuthenticated = false;
                         if (!this.currentUser) {
                             setTimeout(() => this.openAuthModal('login'), 500);
                         }
-                    } else if (urlParams.get('admin') === '1') {
-                        this.adminPinInput = '';
-                        this.adminPinModalOpen = true;
+                    } else if (urlParams.get('admin') === '1' && !this.isAdminAuthenticated) {
+                        this.openAdminLoginModal();
                     }
                 },
 
@@ -1962,12 +1909,10 @@
                             synth.triggerAttackRelease('E6', '16n', now);
                             synth.triggerAttackRelease('A6', '8n', now + 0.14);
                         }
-                    } catch (e) {
-                        // Ignore audio autoplay restriction if user hasn't interacted yet
-                    }
+                    } catch (e) {}
                 },
 
-                // ==================== FIREBASE INTEGRATION (PRESERVED) ====================
+                // ==================== FIREBASE INTEGRATION & AUTH STATE (PRESERVED) ====================
                 updateQrStoreUrl() {
                     const baseUrl = window.location.href.split('?')[0];
                     if (this.firebaseConnected && this.firebaseForm.databaseURL) {
@@ -2021,6 +1966,24 @@
                         fbApp = firebase.initializeApp(initOptions, appName);
                         const db = fbApp.database();
                         this.firebaseDbRef = db.ref('sk_mart_khmer');
+
+                        if (fbApp.auth) {
+                            fbApp.auth().onAuthStateChanged((user) => {
+                                if (user) {
+                                    this.isAdminAuthenticated = true;
+                                    this.adminUserEmail = user.email || '';
+                                    this.attachAdminRealtimeListeners();
+                                    this.startAdminIdleAutoLogout(30);
+                                } else {
+                                    this.isAdminAuthenticated = false;
+                                    this.adminUserEmail = '';
+                                    this.adminListenersAttached = false;
+                                    if (this.currentTab === 'admin') {
+                                        this.currentTab = 'store';
+                                    }
+                                }
+                            });
+                        }
 
                         db.ref('.info/connected').on('value', (snap) => {
                             this.firebaseConnected = Boolean(snap.val());
@@ -2122,7 +2085,6 @@
                             shippingFee: typeof o.shippingFee === 'number' ? o.shippingFee : 0
                         })).sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
 
-                        // Detect newly arrived orders for Admin Notification Bell & Sound
                         const newlyArrived = normalized.filter(o => !this.knownOrderIds.includes(o.id));
                         if (newlyArrived.length > 0) {
                             const newest = newlyArrived[0];
@@ -2148,7 +2110,7 @@
                 },
 
                 syncAllToFirebase() {
-                    if (!this.firebaseDbRef) return;
+                    if (!this.firebaseDbRef || !this.isAdminAuthenticated) return;
                     this.firebaseDbRef.child('products').set(this.products).catch(() => {});
                     this.firebaseDbRef.child('categories').set(this.categories).catch(() => {});
                     this.firebaseDbRef.child('users').set(this.users).catch(() => {});
@@ -2211,6 +2173,12 @@
                     safeStorageWrite('sk_mart_dark_mode', this.darkMode);
                 },
 
+                openAdminLoginModal() {
+                    this.adminAuthError = '';
+                    this.adminAuthPassword = '';
+                    this.adminPinModalOpen = true;
+                },
+
                 handleLogoClick() {
                     if (this.currentTab === 'store') {
                         this.resetFilters();
@@ -2226,51 +2194,64 @@
                             this.currentTab = 'admin';
                             this.attachAdminRealtimeListeners();
                         } else {
-                            this.adminPinInput = '';
-                            this.adminPinModalOpen = true;
+                            this.openAdminLoginModal();
                         }
                     }
                 },
 
-                enterDemoAdminPreview() {
-                    this.isAdminAuthenticated = true;
-                    this.adminPinModalOpen = false;
-                    this.currentTab = 'admin';
-                    this.startAdminIdleAutoLogout(30);
-                    this.showToast('បានចូល Admin Dashboard (Preview Mode)!');
-                },
-
                 async loginAdminWithFirebase() {
+                    this.adminAuthError = '';
                     const email = (this.adminAuthEmail || '').trim();
                     const password = this.adminAuthPassword || '';
 
                     if (!email || !password) {
-                        this.showToast('សូមបញ្ចូល Email និង Password របស់ Admin!', 'error');
+                        this.adminAuthError = 'សូមបញ្ចូល Email និង Password របស់ Admin!';
                         return;
                     }
 
-                    if (!this.firebaseConnected || typeof firebase === 'undefined' || !firebase.auth) {
-                        this.showToast('សូមភ្ជាប់ Firebase Database URL & API Key ជាមុនសិន!', 'error');
+                    if (typeof firebase === 'undefined' || !firebase.auth) {
+                        this.adminAuthError = 'ប្រព័ន្ធ Firebase Auth មិនទាន់រួចរាល់ទេ!';
+                        return;
+                    }
+
+                    let fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
+                    if (!fbApp && this.firebaseForm.databaseURL) {
+                        this.connectFirebase(this.firebaseForm, true);
+                        fbApp = firebase.apps.find(a => a.name === 'skMartRealtimeSyncApp');
+                    }
+
+                    if (!fbApp) {
+                        this.adminAuthError = 'សូមពិនិត្យការភ្ជាប់ Firebase ជាមុនសិន!';
                         return;
                     }
 
                     this.adminAuthLoading = true;
                     try {
-                        const fbApp = firebase.app('skMartRealtimeSyncApp');
                         const credential = await fbApp.auth().signInWithEmailAndPassword(email, password);
 
                         if (credential && credential.user) {
                             this.isAdminAuthenticated = true;
+                            this.adminUserEmail = credential.user.email || email;
                             this.adminPinModalOpen = false;
                             this.currentTab = 'admin';
                             this.adminAuthPassword = '';
+                            this.adminAuthError = '';
                             this.attachAdminRealtimeListeners();
                             this.startAdminIdleAutoLogout(30);
-                            this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${credential.user.email})!`);
+                            this.showToast(`ចូល Admin ដោយសុវត្ថិភាព (${this.adminUserEmail})!`);
                         }
                     } catch (err) {
                         console.error('Admin Firebase Auth error:', err);
-                        this.showToast('Email ឬ Password មិនត្រឹមត្រូវទេ!', 'error');
+                        const code = err?.code || '';
+                        if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+                            this.adminAuthError = 'Email ឬ Password មិនត្រឹមត្រូវទេ!';
+                        } else if (code === 'auth/too-many-requests') {
+                            this.adminAuthError = 'ព្យាយាមចូលខុសច្រើនដងពេក សូមរង់ចាំបន្តិច!';
+                        } else if (code === 'auth/network-request-failed') {
+                            this.adminAuthError = 'គ្មានការតភ្ជាប់អ៊ីនធឺណិត សូមពិនិត្យម្តងទៀត!';
+                        } else {
+                            this.adminAuthError = 'បរាជ័យក្នុងការចូលប្រព័ន្ធ Admin សូមព្យាយាមម្តងទៀត!';
+                        }
                     } finally {
                         this.adminAuthLoading = false;
                     }
@@ -2290,6 +2271,7 @@
                     clearTimeout(this.adminSessionTimer);
                     this.currentTab = 'store';
                     this.isAdminAuthenticated = false;
+                    this.adminUserEmail = '';
                     this.adminListenersAttached = false;
                     this.adminNotifDrawerOpen = false;
                     try {
@@ -2298,6 +2280,7 @@
                             if (fbApp) await fbApp.auth().signOut();
                         }
                     } catch (err) {}
+                    this.showToast('បានចាកចេញពីផ្ទាំងគ្រប់គ្រង Admin រួចរាល់', 'info');
                 },
 
                 copyWooriAccount() {
@@ -2325,6 +2308,7 @@
                 },
 
                 confirmPaymentReceived(orderId) {
+                    if (!this.isAdminAuthenticated) return;
                     const target = this.orders.find(o => o.id === orderId);
                     if (!target) return;
 
@@ -2394,6 +2378,7 @@
                 },
 
                 updateDeliveryStatus(orderId, newStatus) {
+                    if (!this.isAdminAuthenticated) return;
                     const target = this.orders.find(o => o.id === orderId);
                     if (!target) return;
 
@@ -2417,6 +2402,7 @@
                 },
 
                 updateTrackingNumber(orderId, trackingVal) {
+                    if (!this.isAdminAuthenticated) return;
                     const cleaned = (trackingVal || '').trim();
                     const target = this.orders.find(o => o.id === orderId);
                     if (!target) return;
@@ -2449,7 +2435,7 @@
                 },
 
                 requestDeleteOrder(order) {
-                    if (!order) return;
+                    if (!order || !this.isAdminAuthenticated) return;
                     this.orderPendingDelete = { ...order };
                     this.deleteOrderModalOpen = true;
                 },
@@ -2460,7 +2446,7 @@
                 },
 
                 confirmDeleteOrder() {
-                    if (!this.orderPendingDelete) return;
+                    if (!this.orderPendingDelete || !this.isAdminAuthenticated) return;
                     const deletedId = this.orderPendingDelete.id;
                     const deletedName = this.orderPendingDelete.name;
 
@@ -2976,7 +2962,6 @@
                     return Math.round(this.cartSubtotal * this.discountRate);
                 },
 
-                // Shipping Fee Logic: >= 50,000₩ -> Free (0₩), < 50,000₩ -> +4,000₩
                 get shippingFee() {
                     if (this.cartSubtotal === 0) return 0;
                     return this.cartSubtotal >= 50000 ? 0 : 4000;
@@ -2990,8 +2975,13 @@
                     return Math.max(0, this.cartSubtotal - this.discountAmount + this.shippingFee);
                 },
 
-                openCategoryModal() { this.newCategoryName = ''; this.categoryModalOpen = true; },
+                openCategoryModal() {
+                    if (!this.isAdminAuthenticated) return;
+                    this.newCategoryName = '';
+                    this.categoryModalOpen = true;
+                },
                 saveCategory() {
+                    if (!this.isAdminAuthenticated) return;
                     const trimmed = this.newCategoryName.trim();
                     if (!trimmed || this.categories.includes(trimmed)) return;
                     this.categories.push(trimmed);
@@ -3002,16 +2992,19 @@
                 },
 
                 openAddProductModal() {
+                    if (!this.isAdminAuthenticated) return;
                     this.isEditing = false; this.editingProductId = null;
                     this.productForm = { title: '', category: this.categories.find(c => c !== 'All') || 'ត្រីសាច់', price: '', oldPrice: '', stockStatus: 'in_stock', image: '', description: '', badge: '' };
                     this.productModalOpen = true;
                 },
                 editProduct(product) {
+                    if (!this.isAdminAuthenticated) return;
                     this.isEditing = true; this.editingProductId = product.id;
                     this.productForm = { ...product };
                     this.productModalOpen = true;
                 },
                 saveProduct() {
+                    if (!this.isAdminAuthenticated) return;
                     if (this.isEditing) {
                         this.products = this.products.map(p => p.id === this.editingProductId ? { ...p, ...this.productForm, price: Number(this.productForm.price) } : p);
                     } else {
@@ -3023,11 +3016,13 @@
                     this.showToast('បានរក្សាទុកផលិតផលជោគជ័យ!');
                 },
                 updateProductStock(id, newStockStatus) {
+                    if (!this.isAdminAuthenticated) return;
                     this.products = this.products.map(p => p.id === id ? { ...p, stockStatus: newStockStatus } : p);
                     safeStorageWrite('sk_mart_products', this.products);
                     this.syncNodeToFirebase('products', this.products);
                 },
                 deleteProduct(id) {
+                    if (!this.isAdminAuthenticated) return;
                     this.products = this.products.filter(p => p.id !== id);
                     safeStorageWrite('sk_mart_products', this.products);
                     this.syncNodeToFirebase('products', this.products);
@@ -3132,7 +3127,6 @@
                         });
                     }
 
-                    // Trigger Admin Notification Bell & Sound
                     this.latestOrderAlert = newOrder;
                     this.playBellNotificationSound();
 
